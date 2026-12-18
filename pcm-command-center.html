@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PCM Pre-Board 2 Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#090c12;--bg2:#0d1119;--panel:#121722;--panel2:#171e2d;--line:#232c40;--text:#e8ebf4;--muted:#8d97ae;--phy:#4f9dff;--chem:#ff7b47;--math:#2fd8a0;--acc:#8b7cf6;--warn:#f5b942;--bad:#ff4d6a;--good:#2fd8a0;--r:16px;--shadow:0 10px 30px rgba(0,0,0,.35)}
+[data-theme=light]{--bg:#f2f4f9;--bg2:#e9edf5;--panel:#ffffff;--panel2:#f5f7fc;--line:#dde3ee;--text:#171c2a;--muted:#667089;--shadow:0 8px 24px rgba(30,40,70,.08)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:radial-gradient(1100px 520px at 85% -8%,rgba(139,124,246,.13),transparent),radial-gradient(900px 480px at -5% 105%,rgba(79,157,255,.08),transparent),var(--bg);background-attachment:fixed;color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3,h4{font-family:"Space Grotesk",Inter,system-ui,sans-serif;margin:0;letter-spacing:-.01em}
+h1{font-size:28px}h2{font-size:20px}h3{font-size:16px}
+p{margin:6px 0}
+button{font:inherit;color:inherit}
+.muted{color:var(--muted)}.sm{font-size:12px}.b{font-weight:600}
+.app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+.side{position:sticky;top:0;height:100vh;overflow:auto;padding:20px 14px;background:linear-gradient(180deg,var(--panel),var(--bg2));border-right:1px solid var(--line);display:flex;flex-direction:column;gap:14px;z-index:40}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 8px}
+.logo{width:36px;height:36px;border-radius:11px;background:conic-gradient(from 200deg,var(--phy),var(--chem),var(--math),var(--phy));display:grid;place-items:center;font-weight:700;color:#0b0e14;font-family:"Space Grotesk"}
+.brand b{display:block;font-family:"Space Grotesk";font-size:15px;line-height:1.1}.brand span{font-size:11px;color:var(--muted)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{display:flex;gap:11px;align-items:center;width:100%;padding:10px 12px;border-radius:12px;background:none;border:0;color:var(--muted);cursor:pointer;text-align:left;transition:.15s}
+.nav button i{font-style:normal;width:18px;text-align:center;opacity:.9}
+.nav button:hover{background:var(--panel2);color:var(--text)}
+.nav button.on{background:var(--panel2);color:var(--text);box-shadow:inset 3px 0 0 var(--acc)}
+.sidecd{margin-top:auto;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--panel2)}
+.sidecd div{display:flex;justify-content:space-between;font-size:12.5px;padding:2px 0}
+.sidecd b{color:var(--c)}
+.content{min-width:0}
+.top{display:none;position:sticky;top:0;z-index:30;align-items:center;gap:10px;padding:10px 14px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.scrim{display:none}
+main{padding:26px;max-width:1280px;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.head .sub{color:var(--muted);margin-top:2px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grid{display:grid;gap:16px}
+.auto{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.auto3{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.two{grid-template-columns:1.25fr 1fr}
+.mt{margin-top:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.card.flat{box-shadow:none;background:var(--panel2)}
+.card h3{margin-bottom:10px}
+.kpi .v{font-family:"Space Grotesk";font-size:30px;font-weight:700;line-height:1.1}
+.kpi .l{color:var(--muted);font-size:12px;margin-top:4px}
+.eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--c,var(--muted));font-weight:700}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;transition:.15s}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:transparent;color:#fff}
+.btn.sm{padding:4px 10px;font-size:12px;border-radius:9px}
+.btn.dang{color:var(--bad)}
+.btn.ghost{background:transparent}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:600;white-space:nowrap;background:color-mix(in srgb,var(--c,var(--acc)) 15%,transparent);color:var(--c,var(--acc));border:1px solid color-mix(in srgb,var(--c,var(--acc)) 32%,transparent)}
+.tchip{display:inline-flex;font-size:10.5px;font-weight:700;color:var(--tc);letter-spacing:.02em}
+.t-prep{--tc:#9d8ff8}.t-revision{--tc:#f5b942}.t-mock{--tc:#ec6a9b}.t-exam{--tc:#ff4d5e}
+input,select,textarea{background:var(--bg2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 10px;font:inherit;width:100%;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(--acc) 60%,transparent);border-color:transparent}
+input[type=checkbox]{width:18px;height:18px;padding:0;accent-color:var(--c,var(--acc));flex:none;cursor:pointer;margin:2px 0 0}
+input.hin{width:74px;padding:5px 8px}
+textarea{resize:vertical;min-height:70px}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:99px;background:var(--c,var(--acc));transition:width .5s}
+.pb{margin:9px 0}.pbh{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px}
+.ring{--p:0;width:92px;height:92px;border-radius:50%;background:conic-gradient(var(--c,var(--acc)) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;position:relative;flex:none}
+.ring::before{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--panel)}
+.ring span{position:relative;font-family:"Space Grotesk";font-weight:700;font-size:18px;text-align:center;line-height:1.1}
+.ring small{display:block;font-size:10px;color:var(--muted);font-weight:500}
+.hero{display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 16%,var(--panel)),var(--panel) 60%)}
+.hero .big{font-family:"Space Grotesk";font-size:44px;font-weight:700;line-height:1}
+.sc{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 13%,var(--panel)),var(--panel) 55%);border-color:color-mix(in srgb,var(--c) 30%,var(--line))}
+.sc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.cd .n{font-family:"Space Grotesk";font-size:44px;font-weight:700;color:var(--c);line-height:1}
+.tm{text-align:right;font-family:"Space Grotesk";font-size:22px}.tm small{display:block;font-size:10px;color:var(--muted);font-family:Inter}
+.exam{border-color:var(--bad);background:linear-gradient(135deg,color-mix(in srgb,var(--c) 22%,var(--panel)),var(--panel));box-shadow:0 0 0 1px var(--c),0 0 40px color-mix(in srgb,var(--c) 25%,transparent);margin-bottom:16px}
+.exam .tag{display:inline-block;background:var(--bad);color:#fff;font-weight:700;font-size:11px;letter-spacing:.14em;padding:3px 10px;border-radius:99px}
+/* tasks */
+.sb{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:14px;padding:14px;background:var(--panel);margin-bottom:14px}
+.sbh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sbh .pct{margin-left:auto;font-family:"Space Grotesk";font-weight:700;color:var(--c)}
+.sbt{font-weight:600;margin-top:8px}
+.grp{margin-top:8px}.grp>.gl{font-size:12px;color:var(--muted);margin:6px 0 2px;font-weight:600}
+.task{display:flex;gap:10px;align-items:flex-start;padding:6px 6px;border-radius:9px}
+.task:hover{background:var(--panel2)}
+.task .tt{flex:1;min-width:0}
+.task.done .tt{text-decoration:line-through;color:var(--muted)}
+.task.moved{opacity:.6}
+.task .tools{display:flex;gap:2px;opacity:.55}.task:hover .tools{opacity:1}
+.ib{background:none;border:0;cursor:pointer;color:var(--muted);padding:2px 6px;border-radius:7px}.ib:hover{background:var(--line);color:var(--text)}
+.addrow{display:flex;gap:8px;margin-top:10px}
+.cat{font-size:10px;font-weight:700;padding:1px 6px;border-radius:6px;background:var(--line);color:var(--muted);margin-left:6px}
+/* timeline */
+.tl{position:relative;padding-left:22px}
+.tl::before{content:"";position:absolute;left:6px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.slot{position:relative;margin:0 0 10px;padding:10px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--c,var(--line))}
+.slot::before{content:"";position:absolute;left:-21px;top:17px;width:10px;height:10px;border-radius:50%;background:var(--c,var(--line));box-shadow:0 0 0 3px var(--panel)}
+.slot.brk{background:transparent;border-style:dashed;padding:7px 12px}
+.slot.now{box-shadow:0 0 0 2px var(--warn)}
+.slot.done{background:color-mix(in srgb,var(--c) 9%,var(--panel2))}
+.slot .st{font-size:12px;color:var(--muted)}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:3px}
+.chk{display:flex;gap:8px;align-items:center;cursor:pointer}.act{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.cal .h{text-align:center;color:var(--muted);font-size:12px;padding:4px}
+.cell{min-height:96px;padding:8px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);border-top:3px solid var(--tc,var(--line));cursor:pointer;display:flex;flex-direction:column;gap:5px;text-align:left;transition:.15s}
+.cell:hover{transform:translateY(-2px);border-color:var(--tc)}
+.cell.blank{visibility:hidden;cursor:default}
+.cell.sel{outline:2px solid var(--acc)}
+.cell.today{box-shadow:0 0 0 2px var(--warn)}
+.cell .cn{display:flex;align-items:baseline;gap:5px}.cell .cn b{font-size:18px;font-family:"Space Grotesk"}.cell .cn span{font-size:11px;color:var(--muted)}
+.cell .cp{font-size:11px;color:var(--muted);margin-top:auto}
+.mini{display:grid;gap:3px}.mini i{display:block;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--c) var(--w),var(--line) 0)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 12px;font-size:12px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--tc);margin-right:6px}
+/* misc */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tab{padding:7px 14px;border-radius:99px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-size:13px}
+.tab.on{background:var(--c,var(--acc));color:#0b0e14;border-color:transparent;font-weight:600}
+.tw{overflow:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 11px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:12px;background:var(--panel2);position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+td.wrap{white-space:normal;min-width:180px}
+.chart{width:100%;height:auto;display:block}
+.hdr{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+.hero-s{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 24%,var(--panel)),var(--panel) 70%);border-color:color-mix(in srgb,var(--c) 40%,var(--line))}
+.ch{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel)}
+.ch.ok{border-color:color-mix(in srgb,var(--good) 50%,var(--line))}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pr{display:grid;grid-template-columns:repeat(3,1fr) auto auto;gap:8px;align-items:end;margin-top:10px}
+.pr label{font-size:11px;color:var(--muted);display:block}
+.nbc{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel)}
+.nbc pre{white-space:pre-wrap;font:inherit;margin:6px 0;color:var(--text)}
+.flags{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.flags label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.empty{padding:26px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+.warnb{border-color:color-mix(in srgb,var(--warn) 60%,var(--line));background:color-mix(in srgb,var(--warn) 8%,var(--panel))}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(3,5,10,.66);display:grid;place-items:center;z-index:100;padding:14px;backdrop-filter:blur(4px)}
+.modal[hidden]{display:none}
+.mbox{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;width:min(580px,100%);max-height:92vh;overflow:auto;box-shadow:var(--shadow)}
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.fl{display:block;margin:10px 0}.fl>span{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.fl.row{display:flex;gap:10px;align-items:center}.fl.row>span{margin:0}
+.mfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:200;max-width:90vw}
+#toast.on{opacity:1;transform:translateX(-50%)}
+details>summary{cursor:pointer;color:var(--muted);font-size:12.5px;margin-top:8px}
+@media(max-width:1000px){.two{grid-template-columns:1fr}}
+@media(max-width:900px){
+ .app{grid-template-columns:1fr}
+ .side{position:fixed;left:0;top:0;width:268px;transform:translateX(-102%);transition:transform .25s;box-shadow:var(--shadow)}
+ .side.open{transform:none}
+ .scrim.on{display:block;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:35}
+ .top{display:flex}
+ main{padding:16px 14px 80px}
+ h1{font-size:23px}
+}
+@media(max-width:640px){
+ .cal{gap:4px}.cell{min-height:70px;padding:5px}.cell .tchip,.cell .cn span{display:none}.cell .cn b{font-size:15px}
+ .three{grid-template-columns:1fr}.pr{grid-template-columns:repeat(3,1fr)}
+ .hero .big{font-size:34px}
+}
+</style>
+</head>
+<body>
+<noscript>This app needs JavaScript enabled.</noscript>
+<div class="app">
+  <aside class="side" id="side">
+    <div class="brand"><div class="logo">PCM</div><div><b>Command Center</b><span>Pre-Board 2 · Class 12</span></div></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="sidecd" id="sidecd"></div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <div class="content">
+    <header class="top"><button class="btn sm" id="burger" aria-label="Menu">☰</button><b id="topt" style="font-family:'Space Grotesk'">Command Center</b><span class="chip" id="topd" style="margin-left:auto"></span></header>
+    <main id="main"></main>
+  </div>
+</div>
+<div id="modal" class="modal" hidden></div>
+<div id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+/* =========================================================
+   HELPERS
+========================================================= */
+const KEY='pcm_command_center_v1';
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const U=k=>{const a=k.split('-').map(Number);return Date.UTC(a[0],a[1]-1,a[2])};
+const K=ms=>{const d=new Date(ms);return d.getUTCFullYear()+'-'+p2(d.getUTCMonth()+1)+'-'+p2(d.getUTCDate())};
+const addD=(k,n)=>K(U(k)+n*864e5);
+const diff=(a,b)=>Math.round((U(b)-U(a))/864e5);
+const realToday=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+const DOWS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const DOWL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const dow=k=>new Date(U(k)).getUTCDay();
+const fmtS=k=>`${+k.slice(8)} ${MONS[+k.slice(5,7)-1]}`;
+const fmtW=k=>`${DOWS[dow(k)]}, ${fmtS(k)}`;
+const fmtF=k=>`${DOWS[dow(k)]}, ${fmtS(k)} ${k.slice(0,4)}`;
+const fmtL=k=>`${DOWL[dow(k)]}, ${+k.slice(8)} ${MONL[+k.slice(5,7)-1]} ${k.slice(0,4)}`;
+const toMin=t=>{const a=t.split(':').map(Number);return a[0]*60+a[1]};
+const ft=t=>{const a=t.split(':').map(Number);const h=a[0]%12||12;return h+':'+p2(a[1])+' '+(a[0]<12?'AM':'PM')};
+const h1=n=>String(Math.round((Number(n)||0)*100)/100);
+const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+/* =========================================================
+   STATIC DATA
+========================================================= */
+const SUBJS=['phy','chem','math'];
+const SN={phy:'Physics',chem:'Chemistry',math:'Mathematics'};
+const KINDN={learn:'Learning',revision:'Revision',test:'Test',maint:'Maintenance',exam:'Exam',rest:'Free'};
+const TYPEN={prep:'Preparation',revision:'Revision',mock:'Mock test',exam:'Examination'};
+const CATN={chapter:'Chapter',practice:'Practice',revision:'Revision',other:'Other'};
+const CATS=['chapter','practice','revision'];
+const MTYPES=['Conceptual error','Calculation error','Formula forgotten','Reaction forgotten','Silly mistake','Time-management issue'];
+const PFX={chem:'c',phy:'p',math:'m'};
+const CH0={
+ chem:['Solutions','Electrochemistry','Chemical Kinetics','d- and f-Block Elements','Coordination Compounds','Haloalkanes and Haloarenes','Alcohols, Phenols and Ethers','Aldehydes, Ketones and Carboxylic Acids','Amines','Biomolecules'],
+ phy:['Electric Charges and Fields','Electrostatic Potential and Capacitance','Current Electricity','Moving Charges and Magnetism','Magnetism and Matter','Electromagnetic Induction','Alternating Current','Electromagnetic Waves','Ray Optics','Wave Optics','Dual Nature of Radiation and Matter','Atoms','Nuclei','Semiconductor Electronics'],
+ math:['Relations and Functions','Inverse Trigonometric Functions','Matrices','Determinants','Continuity and Differentiability','Applications of Derivatives','Indefinite Integrals','Definite Integrals','Applications of Integrals','Differential Equations','Vector Algebra','Three-Dimensional Geometry','Probability','Linear Programming']
+};
+const mk=kind=>(title,desc,ch,extra)=>({kind,title,desc:desc||'',ch:ch||[],extra:extra||[]});
+const L=mk('learn'),R=mk('revision'),T=mk('test'),M=mk('maint'),X=mk('exam');
+const Z=t=>mk('rest')(t,'No study scheduled for this subject — its examination is over.');
+const MD='NCERT examples, exercises, miscellaneous questions, CBSE PYQs, timed question sets and error correction.';
+const mL=(t,ch)=>L(t,MD,ch);
+const ALLC=['c1','c2','c3','c4','c5','c6','c7','c8','c9','c10'];
+/* row = [dayType, chemistry, physics, mathematics]; index 0 = 19 Dec 2026 */
+const ROWS=[
+['prep',L('Solutions',"Concentration terms, Raoult's law, colligative properties, abnormal molar mass and numerical practice.",['c1']),L('Electric Charges and Fields + Electrostatic Potential and Capacitance','Formulas, derivations, diagrams, numericals and PYQs.',['p1','p2']),mL('Relations and Functions + Inverse Trigonometric Functions',['m1','m2'])],
+['prep',L('Electrochemistry','Electrochemical cells, electrode potential, Nernst equation, conductance, Kohlrausch\'s law, electrolysis and numericals.',['c2']),L('Current Electricity',"Circuits, Kirchhoff's laws, resistivity, cells, potentiometer, numericals and PYQs.",['p3']),mL('Matrices',['m3'])],
+['prep',L('Chemical Kinetics','Rate of reaction, rate law, order, molecularity, integrated rate equations, half-life, Arrhenius equation and numericals.',['c3']),L('Moving Charges and Magnetism',"Magnetic force, Biot–Savart law, Ampere's law, moving coil galvanometer and derivations.",['p4']),mL('Determinants',['m4'])],
+['prep',L('d- and f-Block Elements','Electronic configurations, oxidation states, trends, colour, magnetic properties, lanthanoid contraction and important reactions.',['c4']),L('Magnetism and Matter',"Magnetic properties, bar magnets, Earth's magnetism and important theory questions.",['p5']),mL('Continuity and Differentiability',['m5'])],
+['prep',L('Coordination Compounds','Nomenclature, ligands, coordination number, isomerism, bonding, crystal field theory, magnetic properties and applications.',['c5']),L('Electromagnetic Induction',"Faraday's law, Lenz's law, induced EMF, inductance and numericals.",['p6']),mL('Applications of Derivatives',['m6'])],
+['prep',L('Haloalkanes and Haloarenes','Nomenclature, preparation, physical and chemical properties, SN1 and SN2 mechanisms, elimination reactions and important conversions.',['c6']),L('Alternating Current + Electromagnetic Waves','AC circuits, impedance, resonance, transformers, power and EM-wave properties.',['p7','p8']),mL('Indefinite Integrals',['m7'])],
+['prep',L('Alcohols, Phenols and Ethers','Preparation methods, properties, acidity, reactions, mechanisms and conversions.',['c7']),L('Ray Optics','Mirrors, lenses, refraction, optical instruments, ray diagrams, derivations and numericals.',['p9']),mL('Definite Integrals',['m8'])],
+['prep',L('Aldehydes, Ketones and Carboxylic Acids','Preparation, nucleophilic addition, oxidation, reduction, named reactions, distinguishing tests and conversions.',['c8']),L('Wave Optics',"Huygens' principle, interference, Young's double-slit experiment, diffraction and important derivations.",['p10']),mL('Applications of Integrals',['m9'])],
+['prep',L('Amines','Classification, preparation, basicity, chemical reactions, diazonium salts and conversions.',['c9']),L('Dual Nature of Radiation and Matter',"Photoelectric effect, Einstein's equation, de Broglie wavelength and numericals.",['p11']),mL('Differential Equations',['m10'])],
+['prep',L('Biomolecules','Carbohydrates, proteins, enzymes, vitamins, nucleic acids and NCERT-based factual questions.',['c10']),L('Atoms + Nuclei','Bohr model, energy levels, radioactivity, binding energy, mass defect and numericals.',['p12','p13']),mL('Vector Algebra',['m11'])],
+['revision',R('Complete Physical Chemistry revision','Solutions, Electrochemistry and Chemical Kinetics, with formula recall and mixed numerical practice.',['c1','c2','c3']),L('Semiconductor Electronics','Energy bands, intrinsic and extrinsic semiconductors, p-n junctions, diodes and rectifiers.',['p14']),mL('Three-Dimensional Geometry',['m12'])],
+['mock',R('Complete Inorganic Chemistry revision','d- and f-Block Elements and Coordination Compounds, with NCERT line-by-line revision and question practice.',['c4','c5']),T('Electrostatics + Current Electricity chapter test','Combined chapter test, with detailed error analysis.',['p1','p2','p3']),mL('Probability',['m13'])],
+['mock',R('Organic Chemistry revision — Part 1','Haloalkanes and Haloarenes, Alcohols, Phenols and Ethers, including reaction mechanisms and conversions.',['c6','c7']),T('Magnetism, EMI & AC combined test','Moving Charges and Magnetism + Magnetism and Matter + EMI + AC combined test.',['p4','p5','p6','p7']),L('Linear Programming + weak topics and backlog clearance',MD,['m14'],[['Weak topics and backlog clearance','revision']])],
+['mock',R('Organic Chemistry revision — Part 2','Aldehydes, Ketones and Carboxylic Acids, Amines and Biomolecules, including named reactions and NCERT questions.',['c8','c9','c10']),T('Optics combined test','Ray Optics + Wave Optics combined test.',['p9','p10']),T('Full-length Mathematics sample paper 1','Under examination conditions, followed by complete analysis.')],
+['mock',T('Complete Chemistry syllabus test','Full-syllabus test, followed by detailed analysis, identification of weak chapters and backlog clearance.',ALLC),T('Modern Physics + Semiconductors mixed test','Dual Nature + Atoms + Nuclei + Semiconductor Electronics mixed test.',['p11','p12','p13','p14']),T('Full-length Mathematics sample paper 2','Under examination conditions, followed by complete analysis and error correction.')],
+/* ---- FINAL EXAMINATION MODE ---- */
+['mock',M('Chemistry maintenance revision','Maintenance revision of the full syllabus.'),T('Physics full-length paper (timed)','Full-length paper under timed conditions, followed by detailed paper analysis.'),M('Mathematics maintenance revision','Maintenance revision and practice.')],
+['revision',R('Chemistry revision','Revise weak chapters: reactions, formulas and NCERT.'),R('Physics weak chapters and difficult numericals','Work through weak chapters and difficult numericals.'),M('Mathematics practice','Question practice to protect accuracy and speed.')],
+['mock',M('Chemistry maintenance revision','Maintenance revision of the full syllabus.'),T('Second Physics full-length paper','Timed conditions, followed by analysis.'),M('Mathematics maintenance revision','Maintenance revision and practice.')],
+['revision',M('Chemistry maintenance revision','Maintenance revision of the full syllabus.'),R('Physics derivations, diagrams, numericals, formulas and weak areas','Derivations, diagrams, numericals, formulas and weak areas.'),M('Mathematics maintenance revision','Maintenance revision and practice.')],
+['revision',M('Chemistry maintenance revision','Maintenance revision of the full syllabus.'),R('Physics final revision and examination readiness','Final revision, important questions, formula sheet and examination readiness. Avoid starting entirely new topics.'),M('Mathematics maintenance revision','Maintenance revision and practice.')],
+['exam',M('Chemistry maintenance revision','Light maintenance revision after the Physics paper.'),X('PHYSICS PRE-BOARD 2 EXAMINATION','Target 70/70.'),M('Mathematics maintenance revision','Light maintenance revision after the Physics paper.')],
+['revision',R('Chemistry intensive revision','Full syllabus recall, timed paper practice and error correction.'),Z('Physics examination completed'),M('Mathematics maintenance revision','Maintenance revision and practice.')],
+['revision',R('Chemistry final revision','Organic reactions, named reactions, conversions, inorganic NCERT facts, physical chemistry formulas and numericals.'),Z('Physics examination completed'),M('Mathematics maintenance revision','Maintenance revision and practice.')],
+['exam',X('CHEMISTRY PRE-BOARD 2 EXAMINATION','Target 70/70.'),Z('Physics examination completed'),M('Mathematics maintenance revision','Light maintenance revision after the Chemistry paper.')],
+['mock',Z('Chemistry examination completed'),Z('Physics examination completed'),T('Mathematics full-length paper (timed)','Full-length paper under timed conditions and analysis.')],
+['revision',Z('Chemistry examination completed'),Z('Physics examination completed'),R('Mathematics calculus revision','Continuity, differentiation, applications of derivatives, integrals and differential equations.',['m5','m6','m7','m8','m9','m10'])],
+['revision',Z('Chemistry examination completed'),Z('Physics examination completed'),R('Vector Algebra, Three-Dimensional Geometry and Probability revision','Revise Vector Algebra, Three-Dimensional Geometry and Probability.',['m11','m12','m13'])],
+['mock',Z('Chemistry examination completed'),Z('Physics examination completed'),T('Final Mathematics full-length paper','Full-length paper, analysis, weak question types and formula revision.')],
+['exam',Z('Chemistry examination completed'),Z('Physics examination completed'),X('MATHEMATICS PRE-BOARD 2 EXAMINATION','Target 80/80.')]
+];
+const TPL={
+ learn:{
+  chem:[['Concept learning / lecture completion','chapter'],['NCERT reading (line by line)','chapter'],['Formula / reaction revision','revision'],['NCERT exercise questions','practice'],['Board PYQs','practice'],['Written practice','practice'],['Active recall (close notes and recall)','revision']],
+  phy:[['Formula recall','revision'],['Derivations','chapter'],['Diagrams','chapter'],['NCERT examples','chapter'],['Numericals','practice'],['Board PYQs','practice'],['Timed practice','practice']],
+  math:[['NCERT examples','chapter'],['NCERT exercises','practice'],['Miscellaneous questions','practice'],['CBSE PYQs','practice'],['Timed question set','practice'],['Error-correction checklist','revision']]
+ },
+ rev:[['Formula / reaction recall','revision'],['NCERT line-by-line revision','revision'],['Mixed question practice','practice']],
+ revOne:[['Revision: formulas, concepts and mixed questions','revision']],
+ revGen:[['Revise weak chapters: formulas / reactions / NCERT','revision'],['Timed question practice','practice'],['Error Notebook revision','revision']],
+ test:[['Attempt under timed examination conditions','practice'],['Detailed analysis (marks, mistakes, time)','revision'],['Log the test in the Mock Tests tracker','other'],['Add mistakes to the Error Notebook','revision'],['Revise weak chapters / backlog clearance','revision']],
+ maint:[['Maintenance revision: formulas / reactions skim','revision'],['Timed practice set','practice'],['Error Notebook review','revision']],
+ exam:[['Final formula / reaction skim','revision'],['Admit card, stationery and readiness check','other'],['Write the examination','practice'],['Post-exam note: log marks and observations','other']]
+};
+function genTasks(st,k){
+ const out=[],day=st.schedule[k];if(!day)return out;
+ SUBJS.forEach(s=>{
+  const b=day.blocks[s];if(!b)return;let n=0;
+  const push=(ch,text,cat)=>out.push({id:k+'|'+s+'|'+(ch||'-')+'|'+(n++),subj:s,ch:ch||null,text,cat,done:false});
+  if(b.kind==='learn')b.ch.forEach(ch=>TPL.learn[s].forEach(t=>push(ch,t[0],t[1])));
+  else if(b.kind==='revision'){
+   if(b.ch.length)b.ch.forEach(ch=>(b.ch.length>3?TPL.revOne:TPL.rev).forEach(t=>push(ch,t[0],t[1])));
+   else TPL.revGen.forEach(t=>push(null,t[0],t[1]));
+  }
+  else if(TPL[b.kind])TPL[b.kind].forEach(t=>push(null,t[0],t[1]));
+  (b.extra||[]).forEach(t=>push(null,t[0],t[1]));
+ });
+ return out;
+}
+/* ---- notebook seed content: [chapterId,title,body] ---- */
+const SEED_CHEM=[
+['Named reaction','c6','Finkelstein reaction','R–Cl/Br + NaI (dry acetone) → R–I + NaCl/NaBr'],
+['Named reaction','c6','Swarts reaction','R–Cl/Br + AgF / Hg₂F₂ / CoF₂ / SbF₃ → R–F'],
+['Named reaction','c6','Wurtz reaction','2 R–X + 2 Na (dry ether) → R–R + 2 NaX'],
+['Named reaction','c6','Fittig reaction','2 Ar–X + 2 Na (dry ether) → Ar–Ar + 2 NaX'],
+['Named reaction','c6','Wurtz–Fittig reaction','Ar–X + R–X + 2 Na (dry ether) → Ar–R + 2 NaX'],
+['Named reaction','c6','Friedel–Crafts (haloarenes)','Ar–X + R–Cl / RCOCl, anhydrous AlCl₃ → alkyl / acyl haloarene'],
+['Mechanism','c6','SN1 vs SN2','SN1: 2 steps, carbocation intermediate, rate = k[RX], racemisation, 3° > 2° > 1°.\nSN2: 1 step, backside attack, rate = k[RX][Nu], inversion (Walden), 1° > 2° > 3°.'],
+['Named reaction','c7','Williamson ether synthesis','R–ONa + R′–X → R–O–R′ + NaX (use 1° alkyl halide; 3° gives elimination)'],
+['Named reaction','c7','Reimer–Tiemann reaction','Phenol + CHCl₃ + aq. NaOH, then H⁺ → salicylaldehyde (o-hydroxybenzaldehyde)'],
+['Named reaction','c7',"Kolbe's reaction",'Sodium phenoxide + CO₂ (400 K, 4–7 atm), then H⁺ → salicylic acid'],
+['Reagent','c7','Lucas reagent','Anhydrous ZnCl₂ + conc. HCl. 3° alcohol: turbidity immediately; 2°: in ~5 min; 1°: none at room temperature.'],
+['Reagent','c7','PCC','Oxidises 1° alcohols to aldehydes (stops before the acid).'],
+['Reagent','c7','Neutral FeCl₃','Phenol gives a violet colouration.'],
+['Named reaction','c8','Rosenmund reduction','RCOCl + H₂, Pd/BaSO₄ → RCHO'],
+['Named reaction','c8','Stephen reaction','RCN + SnCl₂ / HCl, then H₃O⁺ → RCHO'],
+['Named reaction','c8','Etard reaction','Toluene + CrO₂Cl₂ (in CS₂), then H₃O⁺ → benzaldehyde'],
+['Named reaction','c8','Gattermann–Koch reaction','Benzene + CO + HCl, anhydrous AlCl₃ / CuCl → benzaldehyde'],
+['Named reaction','c8','Clemmensen reduction','C=O → CH₂ using Zn–Hg / conc. HCl'],
+['Named reaction','c8','Wolff–Kishner reduction','C=O → CH₂ using NH₂NH₂, then KOH / ethylene glycol, heat'],
+['Named reaction','c8','Cannizzaro reaction','Aldehydes with no α-H (HCHO, ArCHO) + conc. NaOH → alcohol + carboxylate salt'],
+['Named reaction','c8','Aldol condensation','Aldehyde / ketone with α-H + dil. NaOH → β-hydroxy carbonyl; heat → α,β-unsaturated carbonyl'],
+['Named reaction','c8','Hell–Volhard–Zelinsky reaction','RCH₂COOH + X₂ / red P, then H₂O → α-halo carboxylic acid'],
+['Reagent','c8',"Tollens' reagent",'Ammoniacal AgNO₃ → silver mirror with aldehydes.'],
+['Reagent','c8',"Fehling's solution",'Alkaline Cu²⁺ tartrate → red-brown Cu₂O with aliphatic aldehydes (not aromatic).'],
+['Reagent','c8','Iodoform test','NaOH + I₂ → yellow CHI₃ for CH₃CO– or CH₃CH(OH)– groups.'],
+['Named reaction','c9','Hoffmann bromamide degradation','RCONH₂ + Br₂ + 4 NaOH → RNH₂ + Na₂CO₃ + 2 NaBr + 2 H₂O (amine has one carbon less)'],
+['Named reaction','c9','Gabriel phthalimide synthesis','Phthalimide + KOH, then R–X, then hydrolysis → 1° aliphatic amine (not aromatic)'],
+['Named reaction','c9','Carbylamine reaction','1° amine + CHCl₃ + alc. KOH → isocyanide (foul smell); test for 1° amines'],
+['Named reaction','c9','Sandmeyer reaction','ArN₂⁺X⁻ + CuCl / CuBr → Ar–Cl / Ar–Br'],
+['Named reaction','c9','Gattermann reaction','ArN₂⁺X⁻ + Cu / HX → Ar–X'],
+['Named reaction','c9','Diazonium coupling','ArN₂⁺Cl⁻ + phenol / aniline → azo dye (para position)'],
+['Reagent','c9','Hinsberg reagent','Benzenesulphonyl chloride: 1° amine → sulphonamide soluble in NaOH; 2° → insoluble; 3° → no reaction.'],
+['Conversion','c9','Benzene → Aniline','Nitration (conc. HNO₃ + conc. H₂SO₄), then reduction (Sn / HCl or Fe / HCl).'],
+['Conversion','c9','Aniline → Chlorobenzene','NaNO₂ + HCl (273–278 K) → diazonium salt, then CuCl (Sandmeyer).'],
+['Exception','c9','Basicity of amines (aqueous)','Ethylamines: 2° > 3° > 1° > NH₃. Methylamines: 2° > 1° > 3° > NH₃. In gas phase: 3° > 2° > 1°.'],
+['Exception','c4','Zn, Cd, Hg','d¹⁰ configuration, so they are not typical transition elements.'],
+['Exception','c4','Cr and Cu configurations','Cr: 3d⁵4s¹, Cu: 3d¹⁰4s¹ (extra stability of half-/fully-filled d subshell).'],
+['Inorganic fact','c4','Lanthanoid contraction','Steady decrease in size from La³⁺ to Lu³⁺ because 4f electrons shield poorly.'],
+['Inorganic fact','c4','Highest oxidation state','Mn shows +7 (maximum in 3d series), e.g. KMnO₄.'],
+['Inorganic fact','c5','Spin-only magnetic moment','μ = √[n(n+2)] BM, n = number of unpaired electrons.'],
+['Physical chem formula','c1','Colligative properties','ΔTb = Kb·m, ΔTf = Kf·m, π = CRT; with van\'t Hoff factor i multiply each by i.'],
+['Physical chem formula','c1',"Raoult's law",'p = x·p° (ideal solution); relative lowering of vapour pressure = x(solute).'],
+['Physical chem formula','c2','Nernst equation','E = E° − (0.059/n) log Q at 298 K; ΔG° = −nFE°.'],
+['Physical chem formula','c2',"Kohlrausch's law",'Λm° = λ°₊ + λ°₋ (limiting molar conductivity).'],
+['Physical chem formula','c3','First-order kinetics','k = (2.303/t) log([R]₀/[R]); t½ = 0.693/k.'],
+['Physical chem formula','c3','Zero-order kinetics','[R] = [R]₀ − kt; t½ = [R]₀/2k.'],
+['Physical chem formula','c3','Arrhenius equation','k = A·e^(−Ea/RT); log(k₂/k₁) = (Ea/2.303R)(1/T₁ − 1/T₂).']
+];
+const SEED_PHY=[
+['Formula','p1',"Coulomb's law",'F = k q₁q₂ / r², k = 1/4πε₀ = 9×10⁹ N m² C⁻²'],
+['Formula','p1','Dipole field','Axial: E = 2kp/r³; equatorial: E = −kp/r³ (r ≫ a). Torque τ = p × E; U = −p·E'],
+['Formula','p1',"Gauss's law",'∮E·dA = q_enc/ε₀'],
+['Formula','p2','Potential and capacitance','V = kq/r; C = ε₀A/d (with dielectric: Kε₀A/d); U = ½CV² = Q²/2C'],
+['Formula','p3','Drift velocity and current','v_d = eEτ/m; I = n e A v_d'],
+['Formula','p3','Bridge and potentiometer','Wheatstone balance: P/Q = R/S. Potentiometer: ε₁/ε₂ = l₁/l₂; r = R(l₁ − l₂)/l₂'],
+['Formula','p4','Biot–Savart law','dB = (μ₀/4π) · I dl sinθ / r²; loop centre B = μ₀I/2R; solenoid B = μ₀nI'],
+['Formula','p4','Force on a moving charge','F = q(v × B); radius r = mv/qB; parallel wires F/L = μ₀I₁I₂/2πd'],
+['Formula','p4','Galvanometer conversion','Ammeter shunt S = I_g·G/(I − I_g); voltmeter series R = V/I_g − G'],
+['Formula','p6',"Faraday's law and inductance",'ε = −dΦ/dt; motional emf = Blv; ε = −L dI/dt; U = ½LI²'],
+['Formula','p7','AC circuits','X_L = ωL, X_C = 1/ωC, Z = √[R² + (X_L − X_C)²], ω₀ = 1/√(LC), P = V_rms I_rms cosφ'],
+['Formula','p7','Transformer','V_s/V_p = N_s/N_p = I_p/I_s'],
+['Formula','p9','Mirrors and lenses','Mirror: 1/v + 1/u = 1/f. Lens: 1/v − 1/u = 1/f. Lens maker: 1/f = (n − 1)(1/R₁ − 1/R₂)'],
+['Formula','p9','Prism','n = sin[(A + δ_m)/2] / sin(A/2)'],
+['Formula','p10','Young\'s double slit','Fringe width β = λD/d; single-slit minima: a sinθ = nλ'],
+['Formula','p11','Photoelectric effect and de Broglie','K_max = hν − φ₀ = eV₀; λ = h/p = h/√(2mK)'],
+['Formula','p12','Bohr model','Eₙ = −13.6/n² eV; rₙ = 0.529 n² Å; 1/λ = R(1/n₁² − 1/n₂²), R = 1.097×10⁷ m⁻¹'],
+['Formula','p13','Nuclei','N = N₀e^(−λt); T½ = 0.693/λ; BE = Δm·c²; 1 u = 931.5 MeV/c²; R = R₀A^(1/3), R₀ = 1.2 fm'],
+['Derivation','p1','Electric field of a dipole at axial and equatorial points'],
+['Derivation','p1','Torque on a dipole in a uniform electric field'],
+['Derivation','p1','Field of an infinite line charge, an infinite plane sheet and a thin spherical shell (Gauss\'s law)'],
+['Derivation','p2','Potential due to an electric dipole'],
+['Derivation','p2','Capacitance of a parallel plate capacitor (with and without a dielectric slab)'],
+['Derivation','p2','Energy stored in a capacitor'],
+['Derivation','p3','Drift velocity, current, mobility and expression for resistivity'],
+['Derivation','p3','Wheatstone bridge balance condition'],
+['Derivation','p3','Potentiometer: comparison of emfs and internal resistance of a cell'],
+['Derivation','p4','Magnetic field on the axis of a circular current loop'],
+['Derivation','p4',"Ampere's law: field of a straight wire and of a solenoid"],
+['Derivation','p4','Force between two parallel current-carrying conductors'],
+['Derivation','p4','Torque on a current loop; moving coil galvanometer; conversion to ammeter and voltmeter'],
+['Derivation','p5','Bar magnet as an equivalent solenoid; axial and equatorial field'],
+['Derivation','p5','Magnetic dipole in a uniform field: torque and potential energy'],
+['Derivation','p6','Motional emf in a conductor moving in a magnetic field'],
+['Derivation','p6','Self-inductance of a long solenoid and energy stored in an inductor'],
+['Derivation','p6','Mutual inductance of two coaxial solenoids'],
+['Derivation','p7','AC applied to R, L and C separately (phasor diagrams)'],
+['Derivation','p7','Series LCR circuit: impedance, resonance and Q-factor'],
+['Derivation','p7','Transformer: working, turns ratio and efficiency'],
+['Derivation','p9',"Refraction at a spherical surface and lens maker's formula"],
+['Derivation','p9','Thin lens formula and combination of thin lenses'],
+['Derivation','p9','Refraction through a prism and the prism formula'],
+['Derivation','p10',"Huygens' principle: laws of reflection and refraction"],
+['Derivation','p10',"Young's double slit: path difference and fringe width"],
+['Derivation','p10','Single-slit diffraction: width of the central maximum'],
+['Derivation','p11',"Einstein's photoelectric equation; de Broglie wavelength of an accelerated electron"],
+['Derivation','p12','Bohr model: radius, energy and spectral series of hydrogen'],
+['Derivation','p13','Radioactive decay law; half-life and mean life'],
+['Derivation','p14','p-n junction, depletion layer, barrier potential; half-wave and full-wave rectifiers with waveforms'],
+['Derivation','p14','Zener diode as a voltage regulator']
+];
+const SEED_MATH=[
+['Formula','m2','Principal value branches','sin⁻¹: [−π/2, π/2]; cos⁻¹: [0, π]; tan⁻¹: (−π/2, π/2); cot⁻¹: (0, π); sec⁻¹: [0, π] − {π/2}; cosec⁻¹: [−π/2, π/2] − {0}'],
+['Formula','m2','Inverse trig identities','sin⁻¹x + cos⁻¹x = π/2; tan⁻¹x + tan⁻¹y = tan⁻¹[(x + y)/(1 − xy)] if xy < 1'],
+['Formula','m4','Determinant and adjoint','A·(adj A) = |A|·I; |adj A| = |A|ⁿ⁻¹; A⁻¹ = adj A/|A|; area of triangle = ½|det|'],
+['Formula','m5','Derivatives of inverse trig','d/dx(sin⁻¹x) = 1/√(1 − x²); d/dx(tan⁻¹x) = 1/(1 + x²); d/dx(sec⁻¹x) = 1/(|x|√(x² − 1))'],
+['Formula','m7','Standard integrals (1)','∫dx/(x² + a²) = (1/a)tan⁻¹(x/a); ∫dx/√(a² − x²) = sin⁻¹(x/a); ∫dx/(x² − a²) = (1/2a) ln|(x − a)/(x + a)|'],
+['Formula','m7','Standard integrals (2)','∫dx/√(x² − a²) = ln|x + √(x² − a²)|; ∫√(a² − x²)dx = (x/2)√(a² − x²) + (a²/2)sin⁻¹(x/a)'],
+['Formula','m7','Integration shortcut','∫eˣ[f(x) + f′(x)]dx = eˣ f(x) + C'],
+['Formula','m8','Properties of definite integrals','∫ₐᵇ f(x)dx = ∫ₐᵇ f(a + b − x)dx; ∫₀²ᵃ f(x)dx = 2∫₀ᵃ f(x)dx if f(2a − x) = f(x), and 0 if f(2a − x) = −f(x)'],
+['Formula','m10','Linear differential equation','dy/dx + Py = Q; integrating factor IF = e^(∫P dx); solution y·IF = ∫Q·IF dx + C'],
+['Formula','m11','Vector products','a·b = |a||b|cosθ; |a × b| = |a||b|sinθ; scalar triple product [a b c] = a·(b × c)'],
+['Formula','m12','3D distances','Point to plane: |Ax₁ + By₁ + Cz₁ + D|/√(A² + B² + C²). Skew lines: |(a₂ − a₁)·(b₁ × b₂)|/|b₁ × b₂|'],
+['Formula','m12','Angle between lines','cosθ = |a₁a₂ + b₁b₂ + c₁c₂| / (√(a₁² + b₁² + c₁²)·√(a₂² + b₂² + c₂²))'],
+['Formula','m13',"Bayes' theorem",'P(Eᵢ|A) = P(Eᵢ)P(A|Eᵢ) / Σ P(Eⱼ)P(A|Eⱼ)'],
+['Formula','m13','Binomial distribution','P(X = r) = ⁿCᵣ pʳ qⁿ⁻ʳ; mean = np; variance = npq'],
+['Difficult question type','m1','Equivalence relation proofs and checking one-one / onto functions',''],
+['Difficult question type','m2','Simplifying inverse trigonometric expressions using substitutions (x = tanθ, x = sinθ …)',''],
+['Difficult question type','m3','Solving systems of equations using A⁻¹ (word-problem setups)',''],
+['Difficult question type','m4','Properties of determinants: evaluating without expansion',''],
+['Difficult question type','m5','Continuity of piecewise functions and finding unknown constants',''],
+['Difficult question type','m5','Implicit, parametric and logarithmic differentiation; second-order derivatives',''],
+['Difficult question type','m6','Maxima / minima word problems (optimisation)',''],
+['Difficult question type','m6','Increasing / decreasing intervals, tangents and normals',''],
+['Difficult question type','m7','Integration using partial fractions, by parts and special substitutions',''],
+['Difficult question type','m8','Definite integrals using properties',''],
+['Difficult question type','m9','Area bounded by curves (parabola, circle, line, ellipse)',''],
+['Difficult question type','m10','Homogeneous and linear differential equations; formation of differential equations',''],
+['Difficult question type','m11','Vector problems: projections, area, triple product',''],
+['Difficult question type','m12','Shortest distance between skew lines; line–plane problems',''],
+['Difficult question type','m13','Bayes\' theorem, conditional probability and binomial distribution',''],
+['Difficult question type','m14','Graphical linear programming: corner point method','']
+];
+const NBCATS={chem:['Named reaction','Conversion','Reagent','Mechanism','Inorganic fact','Exception','Physical chem formula'],phy:['Formula','Derivation'],math:['Formula','Difficult question type']};
+const NBFLAG={'Derivation':['Understood','Written out'],'Difficult question type':['Practised','Mastered']};
+const flagsOf=(s,cat)=>NBFLAG[cat]||[s==='chem'?'Memorised':'Revised'];
+
+/* =========================================================
+   STATE
+========================================================= */
+function defaultState(){
+ const st={v:1,
+  settings:{startDate:'2026-12-19',phase1End:'2027-01-02',streakMin:9,theme:'dark',dateOverride:'',
+   exams:{
+    phy:{name:'Physics Pre-Board 2',date:'2027-01-08',max:70,target:70,prev:25,prevMax:70},
+    chem:{name:'Chemistry Pre-Board 2',date:'2027-01-11',max:70,target:70,prev:26,prevMax:70},
+    math:{name:'Mathematics Pre-Board 2',date:'2027-01-16',max:80,target:80,prev:45,prevMax:70}},
+   timetable:[
+    {id:'s1',start:'06:00',end:'08:00',subj:'chem',label:'Chemistry'},
+    {id:'s2',start:'08:00',end:'08:30',subj:null,label:'Break'},
+    {id:'s3',start:'08:30',end:'10:30',subj:'phy',label:'Physics'},
+    {id:'s4',start:'10:30',end:'11:00',subj:null,label:'Break'},
+    {id:'s5',start:'11:00',end:'14:00',subj:'chem',label:'Chemistry'},
+    {id:'s6',start:'14:00',end:'15:00',subj:null,label:'Lunch and rest'},
+    {id:'s7',start:'15:00',end:'17:00',subj:'math',label:'Mathematics'},
+    {id:'s8',start:'17:00',end:'18:00',subj:null,label:'Break and refreshment'},
+    {id:'s9',start:'18:00',end:'19:30',subj:'phy',label:'Physics'},
+    {id:'s10',start:'19:30',end:'20:00',subj:null,label:'Break'},
+    {id:'s11',start:'20:00',end:'21:30',subj:'math',label:'Mathematics'}]},
+  chapters:{},schedule:{},days:{},mocks:[],errors:[],notebook:{chem:[],phy:[],math:[]},practice:{}};
+ SUBJS.forEach(s=>st.chapters[s]=CH0[s].map((n,i)=>({id:PFX[s]+(i+1),name:n})));
+ ROWS.forEach((r,i)=>{const k=addD(st.settings.startDate,i);st.schedule[k]={type:r[0],blocks:{chem:clone(r[1]),phy:clone(r[2]),math:clone(r[3])}}});
+ let n=0;
+ const add=(s,a)=>st.notebook[s].push({id:'n'+(n++),cat:a[0],ch:a[1],title:a[2],body:a[3]||'',a:false,b:false});
+ SEED_CHEM.forEach(a=>add('chem',a));SEED_PHY.forEach(a=>add('phy',a));SEED_MATH.forEach(a=>add('math',a));
+ Object.keys(st.schedule).forEach(k=>st.days[k]={tasks:genTasks(st,k),notes:'',sessions:{},targets:{}});
+ return st;
+}
+function migrate(o){
+ const d=defaultState(),s=Object.assign({},d,o);
+ s.settings=Object.assign({},d.settings,o.settings||{});
+ s.settings.exams=Object.assign({},d.settings.exams,(o.settings||{}).exams||{});
+ SUBJS.forEach(x=>s.settings.exams[x]=Object.assign({},d.settings.exams[x],s.settings.exams[x]));
+ if(!Array.isArray(s.settings.timetable)||!s.settings.timetable.length)s.settings.timetable=d.settings.timetable;
+ ['mocks','errors'].forEach(x=>{if(!Array.isArray(s[x]))s[x]=[]});
+ ['days','practice','schedule','chapters'].forEach(x=>{if(!s[x]||typeof s[x]!=='object')s[x]=d[x]});
+ s.notebook=Object.assign({chem:[],phy:[],math:[]},o.notebook||{});
+ SUBJS.forEach(x=>{if(!Array.isArray(s.notebook[x]))s.notebook[x]=[];if(!Array.isArray(s.chapters[x]))s.chapters[x]=d.chapters[x]});
+ Object.keys(s.schedule).forEach(k=>{if(!s.days[k])s.days[k]={tasks:genTasks(s,k),notes:'',sessions:{},targets:{}};const D=s.days[k];D.tasks=D.tasks||[];D.notes=D.notes||'';D.sessions=D.sessions||{};D.targets=D.targets||{}});
+ return s;
+}
+function load(){
+ try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);if(o&&o.v===1&&o.settings&&o.schedule)return migrate(o)}}catch(e){}
+ return defaultState();
+}
+let S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save — browser storage is full or blocked.')}}
+const UI={view:'dash',date:null,calSel:null,onlyInc:false,tab:{phy:'ch',chem:'ch',math:'ch'},nbcat:{phy:'All',chem:'All',math:'All'},err:{s:'all',t:'all',r:'all'},sel:{},blSub:'all',mockS:'all'};
+
+/* =========================================================
+   DOMAIN HELPERS
+========================================================= */
+const todayKey=()=>S.settings.dateOverride||realToday();
+const keys=()=>Object.keys(S.schedule).sort();
+const firstK=()=>keys()[0],lastK=()=>{const a=keys();return a[a.length-1]};
+const clampK=k=>k<firstK()?firstK():(k>lastK()?lastK():k);
+const blk=(k,s)=>S.schedule[k]&&S.schedule[k].blocks?S.schedule[k].blocks[s]:null;
+function ensureDay(k){if(!S.days[k])S.days[k]={tasks:genTasks(S,k),notes:'',sessions:{},targets:{}};return S.days[k]}
+const act=k=>((S.days[k]&&S.days[k].tasks)||[]).filter(t=>!t.movedTo);
+function dstat(k){const a=act(k),d=a.filter(t=>t.done).length;return{t:a.length,d,p:a.length?Math.round(d/a.length*100):0}}
+const chName=(s,id)=>{const c=S.chapters[s].find(x=>x.id===id);return c?c.name:'—'};
+const lastExam=()=>SUBJS.map(s=>S.settings.exams[s].date).sort().pop();
+function sstat(s,chId){
+ const o={chapter:[0,0],practice:[0,0],revision:[0,0],other:[0,0],all:[0,0]};
+ keys().forEach(k=>act(k).forEach(t=>{if(t.subj!==s)return;if(chId&&t.ch!==chId)return;const c=o[t.cat]||o.other;c[1]++;o.all[1]++;if(t.done){c[0]++;o.all[0]++}}));
+ return o;
+}
+const P=a=>a[1]?Math.round(a[0]/a[1]*100):0;
+const PT=a=>a[1]?P(a)+'%':'—';
+function chapDone(st){return st.chapter[1]+st.practice[1]>0&&st.chapter[0]===st.chapter[1]&&st.practice[0]===st.practice[1]}
+function overall(){let a=[0,0],b=[0,0];const e=S.settings.phase1End;keys().forEach(k=>act(k).forEach(t=>{a[1]++;if(t.done)a[0]++;if(k<=e){b[1]++;if(t.done)b[0]++}}));return{all:a,p1:b}}
+const slotH=s=>(toMin(s.end)-toMin(s.start))/60;
+function planned(){const o={phy:0,chem:0,math:0};S.settings.timetable.forEach(s=>{if(s.subj)o[s.subj]+=slotH(s)});o.total=o.phy+o.chem+o.math;return o}
+function target(k,s){
+ const D=S.days[k],ov=D&&D.targets?D.targets[s]:undefined;
+ if(ov!==undefined&&ov!==''&&ov!==null&&!isNaN(Number(ov)))return Number(ov);
+ const b=blk(k,s);if(b&&(b.kind==='rest'||b.kind==='exam'))return 0;
+ return planned()[s];
+}
+const dayTarget=k=>SUBJS.reduce((a,s)=>a+target(k,s),0);
+function hrs(k){
+ const o={phy:0,chem:0,math:0},ss=(S.days[k]&&S.days[k].sessions)||{};
+ S.settings.timetable.forEach(s=>{if(s.subj&&ss[s.id])o[s.subj]+=Number(ss[s.id].actual)||0});
+ o.total=o.phy+o.chem+o.math;return o;
+}
+function streaks(){
+ const t=todayKey(),ks=keys().filter(k=>k<=t),m=S.settings.streakMin;let best=0,run=0,cur=0;
+ ks.forEach(k=>{if(hrs(k).total>=m){run++;best=Math.max(best,run)}else run=0});
+ let i=ks.length-1;if(i>=0&&ks[i]===t&&hrs(t).total<m)i--;
+ while(i>=0&&hrs(ks[i]).total>=m){cur++;i--}
+ return{cur,best};
+}
+function phaseInfo(t){
+ const a=S.settings.startDate,b=S.settings.phase1End,c=addD(b,1),e=lastExam();
+ if(t<a){const n=diff(t,a);return{ph:0,label:'Pre-start',text:'Starts '+fmtS(a),sub:`Day 1 of ${diff(a,b)+1} begins in ${n} day${n===1?'':'s'}`}}
+ if(t<=b){const n=diff(a,t)+1,tot=diff(a,b)+1;return{ph:1,label:'Preparation Phase',text:`Day ${n}/${tot}`,sub:'Finish the syllabus and initial practice by '+fmtS(b)}}
+ if(t<=e){const n=diff(c,t)+1,tot=diff(c,e)+1;return{ph:2,label:'FINAL EXAMINATION MODE',text:`Day ${n}/${tot}`,sub:'Papers, revision and the three examinations'}}
+ return{ph:3,label:'Completed',text:'All exams done',sub:'Well done — review your analytics.'};
+}
+function nextBlock(s){
+ const t=todayKey(),from=t<firstK()?firstK():t;
+ for(const k of keys()){if(k<from)continue;const b=blk(k,s);if(!b||b.kind==='rest')continue;if(act(k).some(x=>x.subj===s&&!x.done))return{k,b}}
+ return null;
+}
+function overdue(){const t=todayKey(),out=[];keys().forEach(k=>{if(k>=t)return;((S.days[k]&&S.days[k].tasks)||[]).forEach(x=>{if(!x.done&&!x.movedTo)out.push({k,t:x})})});return out}
+function nowSlot(k){
+ if(k!==realToday()||S.settings.dateOverride)return null;
+ const d=new Date(),m=d.getHours()*60+d.getMinutes();
+ const f=S.settings.timetable.find(s=>m>=toMin(s.start)&&m<toMin(s.end));return f?f.id:null;
+}
+
+/* =========================================================
+   SVG CHARTS
+========================================================= */
+function lineSVG(o){
+ const W=640,H=o.h||220,l=38,r=14,t=14,b=28,n=o.labels.length,ymax=o.ymax||1;
+ const X=i=>n<=1?l+(W-l-r)/2:l+(W-l-r)*i/(n-1),Y=v=>t+(H-t-b)*(1-Math.min(v,ymax)/ymax);
+ let g='';
+ for(let i=0;i<=4;i++){const v=ymax*i/4;g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" fill="var(--muted)" font-size="10">${Math.round(v*10)/10}</text>`}
+ const step=Math.ceil(n/8);
+ o.labels.forEach((lb,i)=>{if(i%step===0)g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" fill="var(--muted)" font-size="10">${esc(lb)}</text>`});
+ (o.hl||[]).forEach(h=>{g+=`<line x1="${l}" x2="${W-r}" y1="${Y(h.v)}" y2="${Y(h.v)}" stroke="${h.color}" stroke-dasharray="${h.dash||'6 4'}" stroke-width="1.5"/><text x="${W-r}" y="${Y(h.v)-4}" text-anchor="end" fill="${h.color}" font-size="10">${esc(h.label)}</text>`});
+ (o.series||[]).forEach(s=>{
+  const pts=s.vals.map((v,i)=>v==null?null:[X(i),Y(v),v]).filter(Boolean);
+  if(pts.length>1)g+=`<polyline fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(p=>p[0]+','+p[1]).join(' ')}"/>`;
+  pts.forEach(p=>{g+=`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${s.color}"><title>${esc(s.name)}: ${h1(p[2])}</title></circle>`});
+ });
+ return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`;
+}
+function barSVG(o){
+ const W=640,H=o.h||200,l=34,r=10,t=14,b=26,n=o.labels.length,ymax=o.ymax||1;
+ const bw=(W-l-r)/Math.max(n,1),Y=v=>t+(H-t-b)*(1-Math.min(v,ymax)/ymax);
+ let g='';
+ for(let i=0;i<=4;i++){const v=ymax*i/4;g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" fill="var(--muted)" font-size="10">${Math.round(v*10)/10}</text>`}
+ const step=Math.ceil(n/12);
+ o.vals.forEach((v,i)=>{const x=l+i*bw+bw*.15,w=bw*.7,y=Y(v);g+=`<rect x="${x}" y="${y}" width="${w}" height="${Math.max(0,H-b-y)}" rx="3" fill="${(o.colors&&o.colors[i])||o.color||'var(--acc)'}"><title>${esc(o.labels[i])}: ${h1(v)}</title></rect>`;if(i%step===0)g+=`<text x="${x+w/2}" y="${H-8}" text-anchor="middle" fill="var(--muted)" font-size="10">${esc(o.labels[i])}</text>`});
+ if(o.line!=null)g+=`<line x1="${l}" x2="${W-r}" y1="${Y(o.line)}" y2="${Y(o.line)}" stroke="var(--warn)" stroke-dasharray="6 4"/><text x="${W-r}" y="${Y(o.line)-4}" text-anchor="end" fill="var(--warn)" font-size="10">${esc(o.lineLabel||'')}</text>`;
+ return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`;
+}
+function mockChart(s){
+ const ms=S.mocks.filter(m=>m.subj===s).sort((a,b)=>a.date.localeCompare(b.date)),e=S.settings.exams[s];
+ if(!ms.length)return `<div class="empty">No ${SN[s]} tests logged yet.</div>`;
+ const hl=[{v:e.target,color:`var(--${s})`,label:`Target ${e.target}`},{v:e.prev*e.max/e.prevMax,color:'var(--muted)',label:`Previous ${e.prev}/${e.prevMax}`,dash:'2 4'}];
+ return lineSVG({labels:ms.map(m=>fmtS(m.date)),series:[{name:'Marks',color:`var(--${s})`,vals:ms.map(m=>Number(m.marks)*e.max/Number(m.max||e.max))}],ymax:e.max,hl,h:200});
+}
+
+/* =========================================================
+   UI PRIMITIVES
+========================================================= */
+const cv=s=>`--c:var(--${s})`;
+function pbar(label,pct,txt,c){return `<div class="pb"><div class="pbh"><span>${label}</span><span>${txt}</span></div><div class="bar" ${c?`style="${c}"`:''}><i style="width:${pct}%"></i></div></div>`}
+function ring(p,inner,c,size){return `<div class="ring" style="--p:${p};${c||''}${size?`;width:${size}px;height:${size}px`:''}"><span>${inner}</span></div>`}
+function head(title,sub,right){return `<div class="head"><div><h1>${esc(title)}</h1>${sub?`<div class="sub">${sub}</div>`:''}</div><div class="row">${right||''}</div></div>`}
+let toastT;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
+const MB=$('#modal');
+function openM(html){MB.innerHTML=`<div class="mbox">${html}</div>`;MB.hidden=false}
+function closeM(){MB.hidden=true;MB.innerHTML=''}
+function fieldHTML(f){
+ const v=f.value==null?'':f.value;let inp;
+ if(f.type==='textarea')inp=`<textarea name="${f.name}" rows="${f.rows||3}" ${f.req?'required':''}>${esc(v)}</textarea>`;
+ else if(f.type==='select')inp=`<select name="${f.name}">${f.options.map(o=>{const a=Array.isArray(o)?o:[o,o];return `<option value="${esc(a[0])}" ${String(a[0])===String(v)?'selected':''}>${esc(a[1])}</option>`}).join('')}</select>`;
+ else if(f.type==='checkbox')inp=`<input type="checkbox" name="${f.name}" ${v?'checked':''}>`;
+ else inp=`<input name="${f.name}" type="${f.type||'text'}" value="${esc(v)}" ${f.min!=null?`min="${f.min}"`:''} ${f.max!=null?`max="${f.max}"`:''} ${f.step?`step="${f.step}"`:''} ${f.req?'required':''} ${f.ph?`placeholder="${esc(f.ph)}"`:''}>`;
+ return `<label class="fl ${f.type==='checkbox'?'row':''}"><span>${esc(f.label)}</span>${inp}</label>`;
+}
+function form(title,fields,onOk,okLabel,note){
+ openM(`<div class="mh"><h3>${esc(title)}</h3><button class="btn sm" type="button" data-act="mclose">✕</button></div>${note?`<p class="muted sm">${esc(note)}</p>`:''}<form id="mf" autocomplete="off">${fields.map(fieldHTML).join('')}<div class="mfoot"><button class="btn" type="button" data-act="mclose">Cancel</button><button class="btn pri" type="submit">${esc(okLabel||'Save')}</button></div></form>`);
+ const f=$('#mf');
+ f.onsubmit=ev=>{ev.preventDefault();const v={};fields.forEach(fl=>{const el=f.elements[fl.name];v[fl.name]=fl.type==='checkbox'?el.checked:(fl.type==='number'?(el.value===''?'':Number(el.value)):el.value)});if(onOk(v)!==false)closeM()};
+ const first=f.querySelector('input:not([type=checkbox]),textarea,select');if(first)setTimeout(()=>first.focus(),30);
+}
+function ask(msg,yes,label,danger){
+ openM(`<h3>Please confirm</h3><p>${esc(msg)}</p><div class="mfoot"><button class="btn" data-act="mclose">Cancel</button><button class="btn ${danger===false?'pri':'dang'}" id="yes">${esc(label||'Delete')}</button></div>`);
+ $('#yes').onclick=()=>{closeM();yes()};
+}
+MB.addEventListener('mousedown',e=>{if(e.target===MB)closeM()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!MB.hidden)closeM()});
+
+/* =========================================================
+   VIEWS
+========================================================= */
+const NAV=[['dash','Dashboard','◈'],['cal','Calendar','▦'],['daily','Daily Plan','☰'],['phy','Physics','⚛'],['chem','Chemistry','⚗'],['math','Mathematics','∑'],['mock','Mock Tests','✎'],['err','Error Notebook','⚑'],['back','Backlog','⟳'],['an','Analytics','▥'],['set','Settings','⚙']];
+const TITLES={};NAV.forEach(n=>TITLES[n[0]]=n[1]);
+
+/* ---------- DASHBOARD ---------- */
+function examPanel(s,k){
+ const ex=S.settings.exams[s],tasks=((S.days[k]&&S.days[k].tasks)||[]).filter(x=>x.subj===s&&!x.movedTo),done=tasks.filter(x=>x.done).length;
+ return `<section class="card exam" style="${cv(s)}"><span class="tag">EXAMINATION DAY</span>
+ <div class="hdr mt"><div><h2 style="font-size:28px">${esc(ex.name)}</h2><div class="muted">${fmtL(k)}</div></div>
+ <div class="tm"><b>${ex.target}</b>/${ex.max}<small>target marks</small></div></div>
+ <div class="grid auto">
+ <div><div class="b" style="margin-bottom:6px">Exam-day checklist (${done}/${tasks.length})</div>${tasks.map(t=>`<div class="task ${t.done?'done':''}" style="${cv(s)}"><input type="checkbox" data-chg="toggle" data-d="${k}" data-id="${esc(t.id)}" ${t.done?'checked':''}><div class="tt">${esc(t.text)}</div></div>`).join('')||'<div class="muted">No tasks.</div>'}</div>
+ <div><div class="b">Reminders</div><ul class="muted" style="margin:6px 0;padding-left:18px"><li>Read every question once before writing.</li><li>Attempt the sure marks first; watch the clock per section.</li><li>Draw labelled diagrams; show all steps in numericals.</li><li>Leave 10 minutes at the end for review.</li></ul>
+ <button class="btn pri" data-act="logexam" data-s="${s}" data-d="${k}">Log result in Mock Tests</button></div></div></section>`;
+}
+function vDash(){
+ const t=todayKey(),ph=phaseInfo(t),hr=hrs(t),tt=dayTarget(t),hp=tt?Math.min(100,Math.round(hr.total/tt*100)):0;
+ const ds=dstat(t),ov=overall(),st=streaks(),ex=S.settings.exams;
+ const tot=SUBJS.reduce((a,s)=>a+ex[s].target,0),mx=SUBJS.reduce((a,s)=>a+ex[s].max,0);
+ const rem=Math.max(0,diff(t,lastExam()));
+ let h=head('Command Center',fmtL(t),`<span class="chip" style="--c:var(--acc)">${esc(ph.label)}</span>${S.settings.dateOverride?'<span class="chip" style="--c:var(--warn)">Date override on</span>':''}`);
+ SUBJS.filter(s=>ex[s].date===t).forEach(s=>{h+=examPanel(s,t)});
+ h+=`<section class="card hero"><div><div class="eyebrow">${esc(ph.label)}</div><div class="big">${esc(ph.text)}</div><p class="muted">${esc(ph.sub)}</p>
+ <div class="row mt"><button class="btn pri" data-act="goday" data-d="${esc(clampK(t))}">Open today's plan</button><button class="btn" data-act="nav" data-v="cal">Calendar</button></div></div>
+ <div class="row" style="gap:18px">${ring(hp,`${h1(hr.total)}<small>of ${h1(tt)} h</small>`,'--c:var(--acc)',108)}${ring(ds.p,`${ds.p}%<small>tasks</small>`,'--c:var(--good)',108)}</div></section>`;
+ h+=`<div class="grid kpis mt">
+ <div class="card kpi"><div class="v">${rem}</div><div class="l">days to final exam (${fmtS(lastExam())})</div></div>
+ <div class="card kpi"><div class="v">${tot}<span class="muted" style="font-size:16px">/${mx}</span></div><div class="l">target: ${SUBJS.map(s=>SN[s][0]+' '+ex[s].target).join(' · ')}</div></div>
+ <div class="card kpi"><div class="v">${P(ov.all)}%</div><div class="l">overall progress (${ov.all[0]}/${ov.all[1]} tasks)</div></div>
+ <div class="card kpi"><div class="v">${P(ov.p1)}%</div><div class="l">15-day phase progress</div></div>
+ <div class="card kpi"><div class="v">${st.cur}<span class="muted" style="font-size:16px"> day${st.cur===1?'':'s'}</span></div><div class="l">study streak (best ${st.best}, ≥ ${S.settings.streakMin}h)</div></div></div>`;
+ h+=`<div class="grid auto3 mt">${SUBJS.map(s=>{
+  const e=ex[s],sx=sstat(s),dd=diff(t,e.date),nb=nextBlock(s);
+  const cd=dd>0?`<span class="n">${dd}</span> <span class="muted">day${dd===1?'':'s'} to go</span>`:dd===0?`<span class="n">TODAY</span>`:`<span class="muted b">Examination completed</span>`;
+  return `<article class="card sc" style="${cv(s)}"><div class="sc-top"><div><div class="eyebrow">${SN[s]}</div><div class="cd" style="margin-top:6px">${cd}</div></div><div class="tm"><b>${e.target}</b>/${e.max}<small>target</small></div></div>
+  <div class="muted sm" style="margin-top:6px">${fmtF(e.date)} · Previous ${e.prev}/${e.prevMax}</div>
+  ${pbar('Chapter completion',P(sx.chapter),PT(sx.chapter))}${pbar('Practice completion',P(sx.practice),PT(sx.practice))}${pbar('Revision status',P(sx.revision),sx.revision[1]?`${sx.revision[0]}/${sx.revision[1]} done`:'—')}
+  <div class="sm muted" style="margin:8px 0">${nb?`<b style="color:var(--c)">Next:</b> ${fmtW(nb.k)} — ${esc(nb.b.title)}`:'All scheduled work complete'}</div>
+  <button class="btn sm" data-act="nav" data-v="${s}">Open ${SN[s]}</button></article>`}).join('')}</div>`;
+ const last7=keys().filter(k=>k<=t).slice(-7);
+ h+=`<div class="grid auto3 mt"><section class="card"><h3>Today's schedule</h3>${SUBJS.map(s=>{const b=blk(clampK(t),s);if(!b)return'';const a=act(clampK(t)).filter(x=>x.subj===s),p=a.length?Math.round(a.filter(x=>x.done).length/a.length*100):0;return `<div style="margin:10px 0">${pbar(`<b style="color:var(--${s})">${SN[s]}</b> · ${esc(b.title)}`,p,p+'%',cv(s))}</div>`}).join('')}</section>
+ <section class="card"><h3>Study hours — last 7 days</h3>${last7.length?barSVG({labels:last7.map(fmtS),vals:last7.map(k=>hrs(k).total),ymax:Math.max(12,planned().total),color:'var(--acc)',line:planned().total,lineLabel:`${h1(planned().total)}h plan`,h:190}):'<div class="empty">Hours appear once preparation starts.</div>'}</section>
+ <section class="card"><h3>Mock-test progress</h3>${S.mocks.length?SUBJS.map(s=>{const m=S.mocks.filter(x=>x.subj===s).sort((a,b)=>b.date.localeCompare(a.date))[0];return m?`<div class="row" style="justify-content:space-between;margin:8px 0"><span class="chip" style="${cv(s)}">${SN[s]}</span><span>Latest <b>${m.marks}/${m.max}</b> · target ${ex[s].target}</span></div>`:''}).join(''):'<div class="empty">Log your first test in Mock Tests.</div>'}<button class="btn sm" data-act="nav" data-v="mock">Open Mock Tests</button></section></div>`;
+ return h;
+}
+
+/* ---------- CALENDAR ---------- */
+function calGrid(a,b){
+ let h='<div class="cal">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="h">${d}</div>`).join('');
+ const off=(dow(a)+6)%7,tt=todayKey();
+ for(let i=0;i<off;i++)h+='<div class="cell blank"></div>';
+ for(let k=a;k<=b;k=addD(k,1)){
+  const sc=S.schedule[k];if(!sc){h+='<div class="cell blank"></div>';continue}
+  const ds=dstat(k);
+  h+=`<button class="cell t-${sc.type} ${UI.calSel===k?'sel':''} ${k===tt?'today':''}" data-act="cal" data-d="${k}"><div class="cn"><b>${+k.slice(8)}</b><span>${DOWS[dow(k)]}</span></div><span class="tchip">${TYPEN[sc.type]}</span><div class="mini">${SUBJS.map(s=>{const a2=act(k).filter(x=>x.subj===s),p=a2.length?Math.round(a2.filter(x=>x.done).length/a2.length*100):0;return `<i style="--c:var(--${s});--w:${p}%"></i>`}).join('')}</div><span class="cp">${ds.p}%</span></button>`;
+ }
+ return h+'</div>';
+}
+function vCal(){
+ const a=firstK(),e1=S.settings.phase1End,b=lastK(),c=addD(e1,1);
+ if(!UI.calSel||!S.schedule[UI.calSel])UI.calSel=clampK(todayKey());
+ const k=UI.calSel,sc=S.schedule[k],ds=dstat(k);
+ const legend=`<div class="legend">${Object.keys(TYPEN).map(t=>`<span class="t-${t}">${TYPEN[t]} day</span>`).join('')}<span style="--tc:var(--warn)">Today</span><span class="muted">Bars: <b style="color:var(--phy)">Physics</b> · <b style="color:var(--chem)">Chemistry</b> · <b style="color:var(--math)">Maths</b></span></div>`;
+ let h=head('Calendar','Click any date to see the exact schedule for all three subjects');
+ h+=`<section class="card"><h3>Preparation phase · ${fmtF(a)} – ${fmtF(e1)}</h3>${legend}${calGrid(a,e1)}</section>
+ <section class="card mt"><h3>Final examination mode · ${fmtF(c)} – ${fmtF(b)}</h3>${calGrid(c,b)}</section>`;
+ h+=`<section class="card mt" style="border-color:var(--tc,var(--line))"><div class="hdr"><div><div class="eyebrow t-${sc.type}" style="--c:var(--tc)">${TYPEN[sc.type]} day</div><h2>${fmtL(k)}</h2></div><div class="row">${ring(ds.p,ds.p+'%','--c:var(--good)',70)}<button class="btn pri" data-act="goday" data-d="${k}">Open daily plan</button></div></div>
+ <div class="grid auto3">${SUBJS.map(s=>{const bl=blk(k,s),a2=act(k).filter(x=>x.subj===s),p=a2.length?Math.round(a2.filter(x=>x.done).length/a2.length*100):0;
+  return `<div class="card flat" style="${cv(s)};border-left:4px solid var(--c)"><div class="row"><b style="color:var(--c)">${SN[s]}</b><span class="chip" style="${cv(s)}">${KINDN[bl.kind]}</span><span class="muted sm" style="margin-left:auto">${h1(target(k,s))}h</span></div><div class="b" style="margin-top:6px">${esc(bl.title)}</div><div class="muted sm">${esc(bl.desc)}</div>${pbar('Tasks',p,`${a2.filter(x=>x.done).length}/${a2.length}`,cv(s))}</div>`}).join('')}</div></section>`;
+ return h;
+}
+
+/* ---------- DAILY PLAN ---------- */
+function taskRow(k,t){
+ if(t.movedTo)return `<div class="task moved" style="${cv(t.subj)}"><span>↪</span><div class="tt"><s>${esc(t.text)}</s> <span class="chip" style="--c:var(--warn)">moved → ${fmtS(t.movedTo)}</span></div><button class="ib" title="Undo move" data-act="unmove" data-d="${k}" data-id="${esc(t.id)}">↩ undo</button></div>`;
+ return `<div class="task ${t.done?'done':''}" style="${cv(t.subj)}"><input type="checkbox" data-chg="toggle" data-d="${k}" data-id="${esc(t.id)}" ${t.done?'checked':''}><div class="tt">${esc(t.text)}<span class="cat">${CATN[t.cat]||'Other'}</span>${t.movedFrom?` <span class="chip" style="--c:var(--warn)">from ${fmtS(t.movedFrom)}</span>`:''}</div>
+ <div class="tools"><button class="ib" title="Edit" data-act="edittask" data-d="${k}" data-id="${esc(t.id)}">✎</button><button class="ib" title="Move to another date" data-act="movetask" data-d="${k}" data-id="${esc(t.id)}">⇢</button><button class="ib" title="Delete" data-act="deltask" data-d="${k}" data-id="${esc(t.id)}">🗑</button></div></div>`;
+}
+function blockHTML(k,s){
+ const b=blk(k,s),all=((S.days[k]&&S.days[k].tasks)||[]).filter(x=>x.subj===s),a=all.filter(x=>!x.movedTo),d=a.filter(x=>x.done).length,p=a.length?Math.round(d/a.length*100):0;
+ const groups=[],seen={};
+ all.forEach(t=>{const g=t.ch||'_';if(UI.onlyInc&&(t.done||t.movedTo))return;if(!seen[g]){seen[g]={ch:t.ch,tasks:[]};groups.push(seen[g])}seen[g].tasks.push(t)});
+ return `<div class="sb" style="${cv(s)}"><div class="sbh"><b style="color:var(--c)">${SN[s]}</b><span class="chip" style="${cv(s)}">${KINDN[b.kind]}</span><span class="muted sm">${h1(target(k,s))} h</span><span class="pct">${p}%</span><button class="ib" title="Edit this block" data-act="editblk" data-d="${k}" data-s="${s}">✎ edit</button></div>
+ <div class="sbt">${esc(b.title)}</div><div class="muted sm">${esc(b.desc)}</div>
+ ${groups.map(g=>`<div class="grp">${g.ch&&(b.ch.length>1)?`<div class="gl">${esc(chName(s,g.ch))}</div>`:''}${g.tasks.map(t=>taskRow(k,t)).join('')}</div>`).join('')||`<div class="muted sm" style="margin-top:8px">${b.kind==='rest'?'Nothing scheduled.':(UI.onlyInc?'Everything here is complete 🎉':'No tasks.')}</div>`}
+ <div class="addrow"><input id="add-${s}" data-enter="addtask" data-d="${k}" data-s="${s}" placeholder="Add a task to ${SN[s]}…"><button class="btn sm" data-act="addtask" data-d="${k}" data-s="${s}">Add</button></div></div>`;
+}
+function timeline(k){
+ const D=ensureDay(k),now=nowSlot(k);
+ return '<div class="tl">'+S.settings.timetable.map(s=>{
+  const hh=slotH(s),time=`${ft(s.start)} – ${ft(s.end)}`;
+  if(!s.subj)return `<div class="slot brk ${now===s.id?'now':''}"><div class="st">${time}</div><div>${esc(s.label)} <span class="muted sm">· ${h1(hh)}h · not counted</span></div></div>`;
+  const ss=D.sessions[s.id]||{};
+  return `<div class="slot ${now===s.id?'now':''} ${ss.done?'done':''}" style="${cv(s.subj)}"><div class="st">${time}${now===s.id?' · <b style="color:var(--warn)">NOW</b>':''}</div><div class="srow"><label class="chk"><input type="checkbox" data-chg="sess" data-d="${k}" data-sid="${s.id}" ${ss.done?'checked':''}><b>${SN[s.subj]}</b><span class="muted sm">${h1(hh)}h planned</span></label><label class="act">Actual <input class="hin" type="number" min="0" max="${hh*2}" step="0.25" value="${ss.actual==null?'':ss.actual}" data-chg="actual" data-d="${k}" data-sid="${s.id}"> h</label></div></div>`;
+ }).join('')+'</div>';
+}
+function vDaily(){
+ if(!UI.date||!S.schedule[UI.date])UI.date=clampK(todayKey());
+ const k=UI.date,D=ensureDay(k),sc=S.schedule[k],ds=dstat(k),hr=hrs(k),tt=dayTarget(k),inc=ds.t-ds.d;
+ let h=head('Daily Plan',`${fmtL(k)} · <span class="t-${sc.type}" style="color:var(--tc);font-weight:600">${TYPEN[sc.type]} day</span>${k===todayKey()?' · <b style="color:var(--warn)">Today</b>':''}`,
+ `<button class="btn" data-act="pday">◀</button><input type="date" style="width:auto" min="${firstK()}" max="${lastK()}" value="${k}" data-chg="pickday"><button class="btn" data-act="nday">▶</button><button class="btn" data-act="tday">Today</button>`);
+ SUBJS.filter(s=>S.settings.exams[s].date===k).forEach(s=>{h+=examPanel(s,k)});
+ h+=`<div class="card row" style="justify-content:space-between;margin-bottom:16px"><div class="row">${ring(ds.p,ds.p+'%','--c:var(--good)',76)}<div><div class="b">${ds.d} of ${ds.t} tasks complete</div><div class="muted sm">${inc} incomplete · ${h1(hr.total)} / ${h1(tt)} study hours</div></div></div>
+ <div class="row"><label class="row sm muted" style="cursor:pointer"><input type="checkbox" data-chg="onlyinc" ${UI.onlyInc?'checked':''}> Show incomplete only</label><button class="btn sm dang" data-act="resetday" data-d="${k}">Reset this day</button></div></div>`;
+ h+=`<div class="grid two"><div>${SUBJS.map(s=>blockHTML(k,s)).join('')}</div><div>
+ <section class="card"><h3>Study hours</h3>${SUBJS.map(s=>{const tg=target(k,s),p=tg?Math.min(100,Math.round(hr[s]/tg*100)):(hr[s]>0?100:0);return pbar(`<b style="color:var(--${s})">${SN[s]}</b>`,p,`${h1(hr[s])} / ${h1(tg)} h`,cv(s))}).join('')}
+ ${pbar('<b>Total focused study</b>',tt?Math.min(100,Math.round(hr.total/tt*100)):0,`${h1(hr.total)} / ${h1(tt)} h`)}
+ <details><summary>Adjust this day's targets</summary><div class="row mt">${SUBJS.map(s=>`<label class="sm muted">${SN[s]}<input class="hin" style="width:80px" type="number" min="0" step="0.25" placeholder="${h1(target(k,s))}" value="${D.targets[s]==null?'':D.targets[s]}" data-chg="target" data-d="${k}" data-s="${s}"></label>`).join('')}</div><div class="sm muted">Leave blank to use the default. Breaks are never counted.</div></details></section>
+ <section class="card mt"><h3>Timetable</h3>${timeline(k)}</section>
+ <section class="card mt"><h3>Notes</h3><textarea rows="6" data-inp="note" data-d="${k}" placeholder="Reflections, doubts, things to revisit…">${esc(D.notes)}</textarea></section></div></div>`;
+ return h;
+}
+
+/* ---------- SUBJECT PAGES ---------- */
+function chapCard(s,c){
+ const st=sstat(s,c.id),pr=S.practice[c.id]||{},ok=chapDone(st);
+ const dates=keys().filter(k=>{const b=blk(k,s);return b&&b.ch&&b.ch.indexOf(c.id)>-1});
+ const acc=pr.a?Math.round((pr.c||0)/pr.a*100):null,spd=pr.a&&pr.m?(pr.m/pr.a).toFixed(1):null;
+ return `<div class="ch ${ok?'ok':''}" style="${cv(s)}"><div class="row" style="justify-content:space-between"><b>${esc(c.name)}</b>${ok?'<span class="chip" style="--c:var(--good)">✔ chapter + practice done</span>':''}</div>
+ <div class="row mt">${dates.map(k=>`<button class="chip" data-act="goday" data-d="${k}">${fmtS(k)} · ${KINDN[blk(k,s).kind]}</button>`).join('')||'<span class="muted sm">Not scheduled</span>'}</div>
+ <div class="three mt"><div>${pbar('Chapter',P(st.chapter),PT(st.chapter))}</div><div>${pbar('Practice',P(st.practice),PT(st.practice))}</div><div>${pbar('Revision',P(st.revision),PT(st.revision))}</div></div>
+ <div class="pr"><div><label>Questions attempted</label><input type="number" min="0" value="${pr.a==null?'':pr.a}" data-chg="prac" data-c="${c.id}" data-f="a"></div><div><label>Correct</label><input type="number" min="0" value="${pr.c==null?'':pr.c}" data-chg="prac" data-c="${c.id}" data-f="c"></div><div><label>Minutes spent</label><input type="number" min="0" value="${pr.m==null?'':pr.m}" data-chg="prac" data-c="${c.id}" data-f="m"></div>
+ <div class="chip" style="${cv(s)}">Accuracy ${acc==null?'—':acc+'%'}</div><div class="chip" style="--c:var(--muted)">${spd==null?'—':spd+' min/q'}</div></div></div>`;
+}
+function nbCard(s,e){
+ const fl=flagsOf(s,e.cat);
+ return `<div class="nbc" data-q="${esc((e.title+' '+e.body+' '+e.cat+' '+chName(s,e.ch)).toLowerCase())}" style="${cv(s)}"><div class="row" style="justify-content:space-between"><div class="row"><span class="chip" style="${cv(s)}">${esc(e.cat)}</span>${e.ch?`<span class="muted sm">${esc(chName(s,e.ch))}</span>`:''}</div><div><button class="ib" data-act="nbedit" data-s="${s}" data-id="${e.id}">✎</button><button class="ib" data-act="nbdel" data-s="${s}" data-id="${e.id}">🗑</button></div></div>
+ <div class="b" style="margin-top:6px">${esc(e.title)}</div>${e.body?`<pre>${esc(e.body)}</pre>`:''}
+ <div class="flags">${fl.map((f,i)=>`<label><input type="checkbox" data-chg="nbflag" data-s="${s}" data-id="${e.id}" data-f="${i?'b':'a'}" ${e[i?'b':'a']?'checked':''}> ${f}</label>`).join('')}</div></div>`;
+}
+const NBTITLE={chem:'Reaction Notebook',phy:'Formula & Derivation Notebook',math:'Formula Sheet & Difficult Question Types'};
+function vSubj(s){
+ const e=S.settings.exams[s],sx=sstat(s),t=todayKey(),dd=diff(t,e.date),tab=UI.tab[s];
+ const chs=S.chapters[s],nDone=chs.filter(c=>chapDone(sstat(s,c.id))).length;
+ let h=`<section class="card hero-s" style="${cv(s)}"><div class="hdr"><div><div class="eyebrow">${SN[s]}</div><h1>${SN[s]}</h1><div class="muted">${esc(e.name)} · ${fmtF(e.date)} · ${dd>0?dd+' days to go':dd===0?'Exam day':'Completed'}</div></div><div class="tm"><b>${e.target}</b>/${e.max}<small>target · previous ${e.prev}/${e.prevMax}</small></div></div>
+ <div class="three">${pbar('Chapter completion',P(sx.chapter),PT(sx.chapter))}${pbar('Practice completion',P(sx.practice),PT(sx.practice))}${pbar('Revision status',P(sx.revision),PT(sx.revision))}</div>
+ <div class="muted sm">${nDone} of ${chs.length} chapters fully done (chapter + practice).  Categories: <b>Chapter</b> = concept / theory work · <b>Practice</b> = questions &amp; papers · <b>Revision</b> = recall and error correction.</div></section>`;
+ h+=`<div class="tabs mt" style="${cv(s)}"><button class="tab ${tab==='ch'?'on':''}" data-act="tab" data-s="${s}" data-t="ch">Chapters &amp; accuracy tracker</button><button class="tab ${tab==='nb'?'on':''}" data-act="tab" data-s="${s}" data-t="nb">${NBTITLE[s]}</button></div>`;
+ if(tab==='ch'){h+=`<div class="grid auto3">${chs.map(c=>chapCard(s,c)).join('')}</div>`}
+ else{
+  const cats=['All'].concat(NBCATS[s]),cur=UI.nbcat[s],list=S.notebook[s].filter(x=>cur==='All'||x.cat===cur);
+  const mastered=S.notebook[s].filter(x=>x.a&&(!NBFLAG[x.cat]||x.b)).length;
+  h+=`<div class="hdr"><div class="tabs" style="margin:0;${cv(s)}">${cats.map(c=>`<button class="tab ${cur===c?'on':''}" data-act="nbcat" data-s="${s}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div><div class="row"><input id="nbq" style="width:200px" data-inp="search" data-sel=".nbc" placeholder="Search…"><button class="btn pri" data-act="nbadd" data-s="${s}">+ Add entry</button></div></div>
+  <div class="muted sm" style="margin-bottom:10px">${mastered} of ${S.notebook[s].length} entries fully ticked off.</div>
+  <div class="grid auto">${list.map(x=>nbCard(s,x)).join('')||'<div class="empty">No entries in this category yet.</div>'}</div>`;
+ }
+ return h;
+}
+
+/* ---------- MOCK TESTS ---------- */
+function vMock(){
+ const ex=S.settings.exams,ms=S.mocks.slice().sort((a,b)=>b.date.localeCompare(a.date)||0);
+ let h=head('Mock Tests','Log every paper — watch your scores climb toward the target',`<button class="btn pri" data-act="mockadd">+ Log test</button>`);
+ h+=`<div class="grid auto3">${SUBJS.map(s=>{
+  const l=S.mocks.filter(m=>m.subj===s).sort((a,b)=>a.date.localeCompare(b.date)),last=l[l.length-1],best=l.reduce((a,m)=>Math.max(a,Number(m.marks)),0),avg=l.length?l.reduce((a,m)=>a+Number(m.marks)*ex[s].max/Number(m.max||ex[s].max),0)/l.length:0;
+  return `<section class="card" style="${cv(s)}"><div class="row" style="justify-content:space-between"><b style="color:var(--c)">${SN[s]}</b><span class="muted sm">${l.length} test${l.length===1?'':'s'}</span></div>
+  <div class="row mt" style="gap:18px"><div class="kpi"><div class="v">${last?last.marks:'—'}</div><div class="l">latest / ${ex[s].max}</div></div><div class="kpi"><div class="v">${l.length?h1(best):'—'}</div><div class="l">best</div></div><div class="kpi"><div class="v">${l.length?h1(Math.round(avg*10)/10):'—'}</div><div class="l">average</div></div><div class="kpi"><div class="v">${last?h1(ex[s].target-Number(last.marks)*ex[s].max/Number(last.max||ex[s].max)):'—'}</div><div class="l">gap to ${ex[s].target}</div></div></div>${mockChart(s)}</section>`}).join('')}</div>`;
+ h+=`<section class="card mt"><h3>All tests</h3>${ms.length?`<div class="tw"><table><thead><tr><th>Date</th><th>Subject</th><th>Test</th><th>Score</th><th>%</th><th>Time (min)</th><th>Attempted</th><th>Incorrect</th><th>Unattempted</th><th>Observations</th><th></th></tr></thead><tbody>${ms.map(m=>`<tr><td>${fmtW(m.date)}</td><td><span class="chip" style="${cv(m.subj)}">${SN[m.subj]}</span></td><td>${esc(m.nm||'—')}</td><td><b>${m.marks}/${m.max}</b></td><td>${Math.round(m.marks/m.max*100)}%</td><td>${m.time===''?'—':m.time}</td><td>${m.att===''?'—':m.att}</td><td>${m.inc===''?'—':m.inc}</td><td>${m.un===''?'—':m.un}</td><td class="wrap">${esc(m.notes||'')}</td><td><button class="ib" data-act="mockedit" data-id="${m.id}">✎</button><button class="ib" data-act="mockdel" data-id="${m.id}">🗑</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No tests logged yet. Use “Log test” after every paper.</div>'}</section>`;
+ return h;
+}
+function mockForm(m,pre){
+ const v=m||pre||{},def=S.settings.exams[v.subj||'phy'];
+ form(m?'Edit test':'Log a test',[
+  {name:'date',label:'Test date',type:'date',value:v.date||clampK(todayKey()),req:1},
+  {name:'subj',label:'Subject',type:'select',options:SUBJS.map(s=>[s,SN[s]]),value:v.subj||'phy'},
+  {name:'nm',label:'Test name (optional)',value:v.nm||'',ph:'e.g. Physics full paper 1'},
+  {name:'marks',label:'Marks obtained',type:'number',step:'any',min:0,value:v.marks==null?'':v.marks,req:1},
+  {name:'max',label:'Maximum marks',type:'number',min:1,value:v.max||def.max,req:1},
+  {name:'time',label:'Time taken (minutes)',type:'number',min:0,value:v.time==null?'':v.time},
+  {name:'att',label:'Questions attempted',type:'number',min:0,value:v.att==null?'':v.att},
+  {name:'inc',label:'Incorrect questions',type:'number',min:0,value:v.inc==null?'':v.inc},
+  {name:'un',label:'Unattempted questions',type:'number',min:0,value:v.un==null?'':v.un},
+  {name:'notes',label:'Observations',type:'textarea',value:v.notes||''}
+ ],r=>{
+  if(r.marks===''||r.max===''||r.marks>r.max){toast('Marks must be a number not above the maximum.');return false}
+  if(m)Object.assign(m,r);else S.mocks.push(Object.assign({id:uid()},r));
+  save();render();toast('Test saved');
+ });
+}
+
+/* ---------- ERROR NOTEBOOK ---------- */
+function errForm(e,pre){
+ const v=e||pre||{},sub=v.subj||'chem';
+ form(e?'Edit mistake':'Log a mistake',[
+  {name:'subj',label:'Subject',type:'select',options:SUBJS.map(s=>[s,SN[s]]),value:sub},
+  {name:'chn',label:'Chapter (type or pick)',value:v.chn||'',ph:'e.g. Electrochemistry'},
+  {name:'desc',label:'Question description',type:'textarea',value:v.desc||'',req:1},
+  {name:'mtype',label:'Mistake type',type:'select',options:MTYPES,value:v.mtype||MTYPES[0]},
+  {name:'approach',label:'Correct approach',type:'textarea',value:v.approach||''},
+  {name:'date',label:'Date',type:'date',value:v.date||clampK(todayKey())},
+  {name:'rev',label:'Revised',type:'checkbox',value:!!v.rev}
+ ],r=>{if(e)Object.assign(e,r);else S.errors.push(Object.assign({id:uid()},r));save();render();toast('Saved')});
+}
+function vErr(){
+ const f=UI.err;
+ const list=S.errors.filter(e=>(f.s==='all'||e.subj===f.s)&&(f.t==='all'||e.mtype===f.t)&&(f.r==='all'||(f.r==='rev'?e.rev:!e.rev))).sort((a,b)=>b.date.localeCompare(a.date));
+ const due=S.errors.filter(e=>!e.rev).length,cnt={};MTYPES.forEach(t=>cnt[t]=S.errors.filter(e=>e.mtype===t).length);
+ const sel=(id,opts,val)=>`<select style="width:auto" data-chg="errf" data-f="${id}">${opts.map(o=>`<option value="${o[0]}" ${o[0]===val?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`;
+ let h=head('Error Notebook','Every mistake logged once, revised until it never repeats',`<button class="btn pri" data-act="erradd">+ Log mistake</button>`);
+ h+=`<div class="grid auto3"><section class="card"><h3>Mistake types</h3>${barSVG({labels:MTYPES.map(t=>t.split(' ')[0]),vals:MTYPES.map(t=>cnt[t]),ymax:Math.max(4,...MTYPES.map(t=>cnt[t])),color:'var(--bad)',h:170})}<div class="muted sm">Conceptual · Calculation · Formula · Reaction · Silly · Time</div></section>
+ <section class="card"><div class="kpi"><div class="v">${S.errors.length}</div><div class="l">mistakes logged</div></div><div class="kpi mt"><div class="v" style="color:var(--warn)">${due}</div><div class="l">waiting for revision</div></div></section></div>
+ <div class="row mt">${sel('s',[['all','All subjects']].concat(SUBJS.map(s=>[s,SN[s]])),f.s)}${sel('t',[['all','All mistake types']].concat(MTYPES.map(t=>[t,t])),f.t)}${sel('r',[['all','All'],['pend','Needs revision'],['rev','Revised']],f.r)}<input style="width:200px" data-inp="search" data-sel=".nbc" placeholder="Search…"></div>
+ <div class="grid auto3 mt">${list.map(e=>`<div class="nbc" style="${cv(e.subj)}" data-q="${esc((e.desc+' '+e.approach+' '+e.chn).toLowerCase())}"><div class="row" style="justify-content:space-between"><div class="row"><span class="chip" style="${cv(e.subj)}">${SN[e.subj]}</span><span class="chip" style="--c:var(--bad)">${esc(e.mtype)}</span></div><div><button class="ib" data-act="erredit" data-id="${e.id}">✎</button><button class="ib" data-act="errdel" data-id="${e.id}">🗑</button></div></div>
+ <div class="muted sm" style="margin-top:6px">${fmtF(e.date)}${e.chn?' · '+esc(e.chn):''}</div><div class="b" style="margin-top:4px">${esc(e.desc)}</div>${e.approach?`<div class="muted sm" style="margin-top:6px">Correct approach</div><pre>${esc(e.approach)}</pre>`:''}
+ <label class="flags"><input type="checkbox" data-chg="errrev" data-id="${e.id}" ${e.rev?'checked':''}> Revised</label></div>`).join('')||'<div class="empty">No mistakes match these filters.</div>'}</div>`;
+ return h;
+}
+
+/* ---------- BACKLOG ---------- */
+function vBack(){
+ const t=todayKey(),od=overdue().filter(o=>UI.blSub==='all'||o.t.subj===UI.blSub),nsel=Object.keys(UI.sel).length;
+ const byDate={};od.forEach(o=>{(byDate[o.k]=byDate[o.k]||[]).push(o)});
+ const unf=[];SUBJS.forEach(s=>S.chapters[s].forEach(c=>{
+  const dates=keys().filter(k=>{const b=blk(k,s);return b&&b.kind==='learn'&&b.ch.indexOf(c.id)>-1&&k<t});
+  if(!dates.length)return;const st=sstat(s,c.id);
+  if(!chapDone(st))unf.push({s,c,st,d:dates[0]});
+ }));
+ const moved=[];keys().forEach(k=>((S.days[k]&&S.days[k].tasks)||[]).forEach(x=>{if(x.movedTo){const cp=((S.days[x.movedTo]&&S.days[x.movedTo].tasks)||[]).find(y=>y.origId===x.id);moved.push({k,x,cp})}}));
+ const defTo=clampK(t<firstK()?firstK():t);
+ let h=head('Backlog Manager','Unfinished work, highlighted automatically — moving never deletes the original record');
+ h+=`<div class="grid kpis"><div class="card kpi"><div class="v" style="color:${od.length?'var(--warn)':'var(--good)'}">${od.length}</div><div class="l">overdue tasks</div></div><div class="card kpi"><div class="v">${unf.length}</div><div class="l">unfinished chapters (past schedule)</div></div><div class="card kpi"><div class="v">${moved.length}</div><div class="l">tasks moved so far</div></div></div>`;
+ h+=`<section class="card mt ${od.length?'warnb':''}"><div class="hdr"><h3>Overdue tasks</h3><div class="row"><select style="width:auto" data-chg="blsub"><option value="all">All subjects</option>${SUBJS.map(s=>`<option value="${s}" ${UI.blSub===s?'selected':''}>${SN[s]}</option>`).join('')}</select><button class="btn sm" data-act="selall">Select all</button><button class="btn sm" data-act="selnone">Clear</button></div></div>`;
+ h+=od.length?Object.keys(byDate).sort().map(k=>`<div class="grp"><div class="gl">${fmtF(k)}</div>${byDate[k].map(o=>`<div class="task" style="${cv(o.t.subj)}"><input type="checkbox" data-chg="blsel" data-d="${k}" data-id="${esc(o.t.id)}" ${UI.sel[k+'::'+o.t.id]?'checked':''}><div class="tt"><span class="chip" style="${cv(o.t.subj)}">${SN[o.t.subj][0]}</span> ${esc(o.t.text)}<span class="cat">${CATN[o.t.cat]||'Other'}</span> <span class="muted sm">${o.t.ch?esc(chName(o.t.subj,o.t.ch)):esc(blk(k,o.t.subj).title)}</span></div><div class="tools"><button class="ib" data-act="goday" data-d="${k}" title="Open day">↗</button></div></div>`).join('')}</div>`).join(''):'<div class="empty">Nothing overdue. Keep the streak alive!</div>';
+ h+=`<div class="row mt"><label class="row sm muted">Move to <input type="date" id="bldate" style="width:auto" min="${firstK()}" max="${lastK()}" value="${defTo}"></label><button class="btn pri" data-act="movesel" ${nsel?'':'disabled'}>Move selected (${nsel})</button><button class="btn" data-act="moveall" ${od.length?'':'disabled'}>Move all overdue (${od.length})</button></div></section>`;
+ h+=`<section class="card mt"><h3>Unfinished chapters</h3>${unf.length?`<div class="tw"><table><thead><tr><th>Subject</th><th>Chapter</th><th>Scheduled</th><th>Chapter</th><th>Practice</th><th>Revision</th></tr></thead><tbody>${unf.map(u=>`<tr><td><span class="chip" style="${cv(u.s)}">${SN[u.s]}</span></td><td>${esc(u.c.name)}</td><td>${fmtS(u.d)}</td><td>${PT(u.st.chapter)}</td><td>${PT(u.st.practice)}</td><td>${PT(u.st.revision)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No chapter is behind schedule.</div>'}</section>`;
+ h+=`<section class="card mt"><h3>Moved-task history</h3>${moved.length?`<div class="tw"><table><thead><tr><th>Task</th><th>From</th><th>To</th><th>Status</th></tr></thead><tbody>${moved.map(m=>`<tr><td class="wrap"><span class="chip" style="${cv(m.x.subj)}">${SN[m.x.subj][0]}</span> ${esc(m.x.text)}</td><td>${fmtS(m.k)}</td><td>${fmtS(m.x.movedTo)}</td><td>${m.cp?(m.cp.done?'<span style="color:var(--good)">Completed</span>':(m.cp.movedTo?'Moved again':'Pending')):'—'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No tasks have been moved.</div>'}</section>`;
+ return h;
+}
+
+/* ---------- ANALYTICS ---------- */
+function vAn(){
+ const t=todayKey(),ks=keys(),el=ks.filter(k=>k<=t),tot={phy:0,chem:0,math:0,total:0};
+ el.forEach(k=>{const x=hrs(k);SUBJS.forEach(s=>tot[s]+=x[s]);tot.total+=x.total});
+ const plannedSoFar={};SUBJS.forEach(s=>plannedSoFar[s]=el.reduce((a,k)=>a+target(k,s),0));
+ const hit=el.filter(k=>hrs(k).total>=S.settings.streakMin).length,cons=el.length?Math.round(hit/el.length*100):0,st=streaks(),ov=overall();
+ let chDone=0,chInc=0;const per={};
+ SUBJS.forEach(s=>{const c=S.chapters[s].filter(x=>chapDone(sstat(s,x.id))).length;per[s]=[c,S.chapters[s].length];chDone+=c;chInc+=S.chapters[s].length-c});
+ const remTasks={};SUBJS.forEach(s=>{remTasks[s]=0;ks.forEach(k=>act(k).forEach(x=>{if(x.subj===s&&!x.done)remTasks[s]++}))});
+ let remH=0;ks.forEach(k=>{if(k>t)remH+=dayTarget(k);else if(k===t)remH+=Math.max(0,dayTarget(k)-hrs(k).total)});
+ const a0=firstK(),weeks={};
+ ks.forEach(k=>{const w=Math.floor(diff(a0,k)/7);weeks[w]=weeks[w]||{phy:0,chem:0,math:0,total:0,from:k,to:k,days:0,tp:0};const x=hrs(k),W=weeks[w];SUBJS.forEach(s=>W[s]+=x[s]);W.total+=x.total;W.to=k;W.days++;W.tp+=dayTarget(k)});
+ let h=head('Analytics','Hours, consistency, workload and score trends');
+ h+=`<div class="grid kpis"><div class="card kpi"><div class="v">${h1(tot.total)}h</div><div class="l">total hours studied</div></div><div class="card kpi"><div class="v">${cons}%</div><div class="l">consistency (days ≥ ${S.settings.streakMin}h)</div></div><div class="card kpi"><div class="v">${st.cur}</div><div class="l">current streak · best ${st.best}</div></div><div class="card kpi"><div class="v">${chDone}<span class="muted" style="font-size:16px">/${chDone+chInc}</span></div><div class="l">chapters complete</div></div><div class="card kpi"><div class="v">${h1(remH)}h</div><div class="l">planned hours still ahead</div></div><div class="card kpi"><div class="v">${P(ov.all)}%</div><div class="l">tasks complete overall</div></div></div>`;
+ h+=`<div class="grid auto3 mt"><section class="card"><h3>Hours by subject (logged vs planned so far)</h3>${SUBJS.map(s=>pbar(`<b style="color:var(--${s})">${SN[s]}</b>`,plannedSoFar[s]?Math.min(100,Math.round(tot[s]/plannedSoFar[s]*100)):0,`${h1(tot[s])} / ${h1(plannedSoFar[s])} h`,cv(s))).join('')}</section>
+ <section class="card"><h3>Chapters &amp; remaining tasks</h3><div class="tw"><table><thead><tr><th>Subject</th><th>Complete</th><th>Incomplete</th><th>Tasks left</th></tr></thead><tbody>${SUBJS.map(s=>`<tr><td><span class="chip" style="${cv(s)}">${SN[s]}</span></td><td>${per[s][0]}</td><td>${per[s][1]-per[s][0]}</td><td>${remTasks[s]}</td></tr>`).join('')}</tbody></table></div></section></div>`;
+ h+=`<div class="grid auto3 mt"><section class="card"><h3>Daily study hours</h3>${el.length?barSVG({labels:el.map(fmtS),vals:el.map(k=>hrs(k).total),ymax:Math.max(12,planned().total),color:'var(--acc)',line:planned().total,lineLabel:'plan',h:200}):'<div class="empty">No data yet.</div>'}</section>
+ <section class="card"><h3>Daily task completion %</h3>${el.length?barSVG({labels:el.map(fmtS),vals:el.map(k=>dstat(k).p),ymax:100,color:'var(--good)',h:200}):'<div class="empty">No data yet.</div>'}</section></div>`;
+ h+=`<section class="card mt"><h3>Mock-test score trends</h3><div class="grid auto3">${SUBJS.map(s=>`<div><div class="b" style="color:var(--${s})">${SN[s]}</div>${mockChart(s)}</div>`).join('')}</div></section>`;
+ h+=`<section class="card mt"><h3>Weekly study hours</h3><div class="tw"><table><thead><tr><th>Week</th><th>Physics</th><th>Chemistry</th><th>Maths</th><th>Total</th><th>Planned</th></tr></thead><tbody>${Object.keys(weeks).sort((a,b)=>a-b).map(w=>{const W=weeks[w];return `<tr><td>Week ${+w+1} · ${fmtS(W.from)}–${fmtS(W.to)}</td><td>${h1(W.phy)}</td><td>${h1(W.chem)}</td><td>${h1(W.math)}</td><td><b>${h1(W.total)}</b></td><td>${h1(W.tp)}</td></tr>`}).join('')}</tbody></table></div></section>`;
+ h+=`<section class="card mt"><h3>Historical study log</h3><div class="tw"><table><thead><tr><th>Date</th><th>Type</th><th>Phy</th><th>Chem</th><th>Math</th><th>Total</th><th>Tasks</th><th>Notes</th></tr></thead><tbody>${ks.slice().reverse().map(k=>{const x=hrs(k),d=dstat(k),n=(S.days[k]&&S.days[k].notes)||'';return `<tr><td><a href="#" data-act="goday" data-d="${k}" style="color:var(--acc)">${fmtF(k)}</a></td><td class="t-${S.schedule[k].type}" style="color:var(--tc)">${TYPEN[S.schedule[k].type]}</td><td>${h1(x.phy)}</td><td>${h1(x.chem)}</td><td>${h1(x.math)}</td><td><b>${h1(x.total)}</b></td><td>${d.d}/${d.t} (${d.p}%)</td><td class="wrap">${esc(n.slice(0,90))}</td></tr>`}).join('')}</tbody></table></div></section>`;
+ return h;
+}
+
+/* ---------- SETTINGS ---------- */
+function vSet(){
+ const s=S.settings,ex=s.exams;
+ let h=head('Settings','Everything here is editable — your syllabus or dates may differ');
+ h+=`<div class="grid auto3"><section class="card"><h3>Examinations</h3>${SUBJS.map(x=>`<div class="card flat" style="${cv(x)};margin-bottom:10px"><b style="color:var(--c)">${SN[x]}</b><div class="grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+ <label class="sm muted">Exam date<input type="date" value="${ex[x].date}" data-chg="set" data-p="exams.${x}.date"></label><label class="sm muted">Max marks<input type="number" value="${ex[x].max}" data-chg="set" data-p="exams.${x}.max" data-n="1"></label>
+ <label class="sm muted">Target marks<input type="number" value="${ex[x].target}" data-chg="set" data-p="exams.${x}.target" data-n="1"></label><label class="sm muted">Previous marks<input type="number" value="${ex[x].prev}" data-chg="set" data-p="exams.${x}.prev" data-n="1"></label>
+ <label class="sm muted">Previous max<input type="number" value="${ex[x].prevMax}" data-chg="set" data-p="exams.${x}.prevMax" data-n="1"></label></div></div>`).join('')}
+ <div class="muted sm">Changing an exam date updates the countdowns. The day-by-day schedule stays as planned — edit individual blocks in the Daily Plan (✎ edit).</div></section>
+ <section class="card"><h3>Preferences</h3><label class="fl"><span>Streak counts when a day's total focused hours reach</span><input type="number" min="1" max="16" step="0.5" value="${s.streakMin}" data-chg="set" data-p="streakMin" data-n="1"></label>
+ <label class="fl"><span>Theme</span><select data-chg="set" data-p="theme"><option value="dark" ${s.theme==='dark'?'selected':''}>Dark</option><option value="light" ${s.theme==='light'?'selected':''}>Light</option></select></label>
+ <label class="fl"><span>Preview as if today were (leave empty for the real date)</span><input type="date" value="${esc(s.dateOverride)}" data-chg="set" data-p="dateOverride"></label>
+ <div class="muted sm">The date override is handy to preview later days. Clear it to go back to today.</div></section></div>`;
+ h+=`<section class="card mt"><h3>Daily timetable</h3><div class="tw"><table><thead><tr><th>Start</th><th>End</th><th>Subject</th><th>Label</th><th>Hours</th></tr></thead><tbody>${s.timetable.map((r,i)=>`<tr><td><input type="time" value="${r.start}" data-chg="tt" data-i="${i}" data-f="start"></td><td><input type="time" value="${r.end}" data-chg="tt" data-i="${i}" data-f="end"></td><td><select data-chg="tt" data-i="${i}" data-f="subj"><option value="">Break (not counted)</option>${SUBJS.map(x=>`<option value="${x}" ${r.subj===x?'selected':''}>${SN[x]}</option>`).join('')}</select></td><td><input value="${esc(r.label)}" data-chg="tt" data-i="${i}" data-f="label"></td><td>${r.subj?h1(slotH(r)):'—'}</td></tr>`).join('')}</tbody></table></div>
+ <div class="row mt">${SUBJS.map(x=>`<span class="chip" style="${cv(x)}">${SN[x]} ${h1(planned()[x])}h</span>`).join('')}<span class="chip">Total ${h1(planned().total)}h / day</span></div></section>`;
+ h+=`<section class="card mt"><h3>Chapter names</h3><div class="grid auto3">${SUBJS.map(x=>`<div style="${cv(x)}"><b style="color:var(--c)">${SN[x]}</b>${S.chapters[x].map((c,i)=>`<input style="margin-top:6px" value="${esc(c.name)}" data-chg="chn" data-s="${x}" data-i="${i}">`).join('')}</div>`).join('')}</div><div class="muted sm mt">Renaming also updates the matching text in schedule titles.</div></section>`;
+ h+=`<section class="card mt"><h3>Backup &amp; data</h3><p class="muted">Your progress lives in this browser's storage. Export a JSON backup regularly, and import it to restore or move to another device.</p>
+ <div class="row"><button class="btn pri" data-act="export">⬇ Export progress (JSON)</button><label class="btn" style="cursor:pointer">⬆ Import JSON<input type="file" accept="application/json,.json" hidden data-chg="import"></label><button class="btn dang" data-act="resetall">Reset everything</button></div></section>`;
+ return h;
+}
+
+const VIEWS={dash:vDash,cal:vCal,daily:vDaily,phy:()=>vSubj('phy'),chem:()=>vSubj('chem'),math:()=>vSubj('math'),mock:vMock,err:vErr,back:vBack,an:vAn,set:vSet};
+
+/* =========================================================
+   RENDER
+========================================================= */
+function renderChrome(){
+ $('#nav').innerHTML=NAV.map(n=>`<button class="${UI.view===n[0]?'on':''}" data-act="nav" data-v="${n[0]}"><i>${n[2]}</i>${n[1]}</button>`).join('');
+ const t=todayKey(),ex=S.settings.exams;
+ $('#sidecd').innerHTML=SUBJS.map(s=>{const d=diff(t,ex[s].date);return `<div style="${cv(s)}"><span>${SN[s]}</span><b>${d>0?d+' days':d===0?'TODAY':'done'}</b></div>`}).join('');
+ $('#topt').textContent=TITLES[UI.view]||'';
+ $('#topd').textContent=fmtS(t);
+ document.documentElement.dataset.theme=S.settings.theme;
+}
+function render(){
+ const y=window.scrollY;
+ try{$('#main').innerHTML=VIEWS[UI.view]()}catch(e){console.error(e);$('#main').innerHTML=`<div class="card"><h3>Something went wrong</h3><pre>${esc(e&&e.stack||e)}</pre></div>`}
+ renderChrome();
+ window.scrollTo(0,y);
+}
+function go(v){UI.view=v;$('#side').classList.remove('open');$('#scrim').classList.remove('on');render();window.scrollTo(0,0)}
+
+/* =========================================================
+   ACTIONS
+========================================================= */
+const findTask=(k,id)=>((S.days[k]&&S.days[k].tasks)||[]).find(t=>t.id===id);
+function moveTasks(list,to){
+ let n=0;
+ list.forEach(o=>{
+  const t=findTask(o.k,o.id);if(!t||t.done||t.movedTo||o.k===to)return;
+  const D=ensureDay(to),cp=Object.assign({},t,{id:'mv'+uid(),done:false,movedFrom:o.k,origId:t.id});delete cp.movedTo;
+  D.tasks.push(cp);t.movedTo=to;n++;
+ });
+ return n;
+}
+function resetDay(k){
+ const D=S.days[k];
+ ((D&&D.tasks)||[]).forEach(t=>{
+  if(t.movedTo){const to=S.days[t.movedTo];if(to)to.tasks=to.tasks.filter(x=>x.origId!==t.id)}
+  if(t.origId&&t.movedFrom){const o=findTask(t.movedFrom,t.origId);if(o)delete o.movedTo}
+ });
+ S.days[k]={tasks:genTasks(S,k),notes:'',sessions:{},targets:{}};
+}
+function setPath(o,p,v){const a=p.split('.');for(let i=0;i<a.length-1;i++)o=o[a[i]];o[a[a.length-1]]=v}
+const A={
+ nav:d=>go(d.v),
+ mclose:()=>closeM(),
+ goday:(d,el,e)=>{if(e)e.preventDefault();UI.date=d.d;go('daily')},
+ pday:()=>{UI.date=clampK(addD(UI.date,-1));render()},
+ nday:()=>{UI.date=clampK(addD(UI.date,1));render()},
+ tday:()=>{UI.date=clampK(todayKey());render()},
+ cal:d=>{UI.calSel=d.d;render()},
+ tab:d=>{UI.tab[d.s]=d.t;render()},
+ deltask:d=>{
+  const t=findTask(d.d,d.id);if(!t)return;
+  ask('Delete this task? '+(t.done?'It is already completed — its progress will be lost.':'This cannot be undone.'),()=>{
+   const D=S.days[d.d];D.tasks=D.tasks.filter(x=>x.id!==d.id);
+   if(t.origId&&t.movedFrom){const o=findTask(t.movedFrom,t.origId);if(o)delete o.movedTo}
+   save();render();toast('Task deleted');
+  });
+ },
+ edittask:d=>{
+  const t=findTask(d.d,d.id);if(!t)return;
+  form('Edit task',[{name:'text',label:'Task',value:t.text,req:1},{name:'cat',label:'Counts as',type:'select',options:[['chapter','Chapter completion'],['practice','Question practice'],['revision','Revision'],['other','Other']],value:t.cat}],r=>{t.text=r.text.trim()||t.text;t.cat=r.cat;save();render()});
+ },
+ addtask:d=>{
+  const inp=$('#add-'+d.s),v=inp&&inp.value.trim();if(!v){toast('Type a task first');return}
+  ensureDay(d.d).tasks.push({id:'u'+uid(),subj:d.s,ch:null,text:v,cat:'other',done:false,custom:true});
+  save();render();toast('Task added');
+ },
+ movetask:d=>{
+  const t=findTask(d.d,d.id);if(!t)return;
+  const def=clampK(todayKey()>d.d?todayKey():addD(d.d,1));
+  form('Move task to another date',[{name:'to',label:'New date',type:'date',min:firstK(),max:lastK(),value:def,req:1}],r=>{
+   if(r.to===d.d){toast('Pick a different date');return false}
+   if(!S.schedule[r.to]){toast('That date is outside the plan');return false}
+   if(t.done){toast('Completed tasks do not need moving');return false}
+   moveTasks([{k:d.d,id:d.id}],r.to);save();render();toast('Moved to '+fmtS(r.to)+' — original kept');
+  },'Move','The original stays on its date, marked as moved.');
+ },
+ unmove:d=>{
+  const t=findTask(d.d,d.id);if(!t||!t.movedTo)return;
+  const to=S.days[t.movedTo],cp=to&&to.tasks.find(x=>x.origId===t.id);
+  if(cp&&cp.done){toast('It was already completed on '+fmtS(t.movedTo));return}
+  if(cp&&cp.movedTo){toast('It was moved again — undo that move first');return}
+  if(to)to.tasks=to.tasks.filter(x=>x.origId!==t.id);
+  delete t.movedTo;save();render();toast('Move undone');
+ },
+ editblk:d=>{
+  const b=blk(d.d,d.s),sc=S.schedule[d.d];
+  form(`Edit ${SN[d.s]} block`,[
+   {name:'title',label:'Title',value:b.title,req:1},{name:'desc',label:'Description',type:'textarea',value:b.desc},
+   {name:'kind',label:'Block type',type:'select',options:Object.keys(KINDN).map(k=>[k,KINDN[k]]),value:b.kind},
+   {name:'type',label:'Day type (for the calendar)',type:'select',options:Object.keys(TYPEN).map(k=>[k,TYPEN[k]]),value:sc.type},
+   {name:'regen',label:'Regenerate this subject\'s default tasks for the day (resets its ticks)',type:'checkbox',value:false}
+  ],r=>{
+   b.title=r.title.trim();b.desc=r.desc;b.kind=r.kind;sc.type=r.type;
+   if(r.regen){const D=ensureDay(d.d);D.tasks=D.tasks.filter(t=>t.subj!==d.s||t.origId).concat(genTasks(S,d.d).filter(t=>t.subj===d.s))}
+   save();render();toast('Block updated');
+  });
+ },
+ resetday:d=>ask(`Reset ${fmtF(d.d)}? Tasks, notes, logged hours and targets for this day return to defaults. Tasks moved to or from this day are restored to their original dates. Other days are untouched.`,()=>{resetDay(d.d);save();render();toast('Day reset')},'Reset this day'),
+ mockadd:()=>mockForm(),
+ mockedit:d=>{const m=S.mocks.find(x=>x.id===d.id);if(m)mockForm(m)},
+ mockdel:d=>ask('Delete this test record permanently?',()=>{S.mocks=S.mocks.filter(x=>x.id!==d.id);save();render()}),
+ logexam:d=>{const ex=S.settings.exams[d.s];mockForm(null,{subj:d.s,date:d.d,max:ex.max,nm:ex.name})},
+ erradd:()=>errForm(),
+ erredit:d=>{const e=S.errors.find(x=>x.id===d.id);if(e)errForm(e)},
+ errdel:d=>ask('Delete this error-notebook entry permanently?',()=>{S.errors=S.errors.filter(x=>x.id!==d.id);save();render()}),
+ nbcat:d=>{UI.nbcat[d.s]=d.c;render()},
+ nbadd:d=>nbForm(d.s),
+ nbedit:d=>{const e=S.notebook[d.s].find(x=>x.id===d.id);if(e)nbForm(d.s,e)},
+ nbdel:d=>ask('Delete this notebook entry?',()=>{S.notebook[d.s]=S.notebook[d.s].filter(x=>x.id!==d.id);save();render()}),
+ selall:()=>{overdue().filter(o=>UI.blSub==='all'||o.t.subj===UI.blSub).forEach(o=>UI.sel[o.k+'::'+o.t.id]=1);render()},
+ selnone:()=>{UI.sel={};render()},
+ movesel:()=>{
+  const to=$('#bldate').value;if(!to||!S.schedule[to]){toast('Pick a date inside the plan');return}
+  const list=Object.keys(UI.sel).map(x=>{const i=x.indexOf('::');return{k:x.slice(0,i),id:x.slice(i+2)}});
+  const n=moveTasks(list,to);UI.sel={};save();render();toast(n+' task'+(n===1?'':'s')+' moved to '+fmtS(to));
+ },
+ moveall:()=>{
+  const to=$('#bldate').value;if(!to||!S.schedule[to]){toast('Pick a date inside the plan');return}
+  const list=overdue().filter(o=>(UI.blSub==='all'||o.t.subj===UI.blSub)&&o.k!==to).map(o=>({k:o.k,id:o.t.id}));
+  ask(`Move ${list.length} overdue task(s) to ${fmtF(to)}? Originals stay on their dates, marked as moved.`,()=>{const n=moveTasks(list,to);UI.sel={};save();render();toast(n+' tasks moved')},'Move',false);
+ },
+ export:()=>{
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='pcm-command-center-backup-'+realToday()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500);toast('Backup downloaded');
+ },
+ resetall:()=>ask('Erase ALL progress, notes, hours, tests and notebooks and restore the default plan? This cannot be undone — export a backup first.',()=>{S=defaultState();UI.date=null;UI.calSel=null;save();render();toast('Everything reset')},'Erase everything')
+};
+function nbForm(s,e){
+ form(e?'Edit entry':'Add entry',[
+  {name:'cat',label:'Category',type:'select',options:NBCATS[s],value:e?e.cat:NBCATS[s][0]},
+  {name:'ch',label:'Chapter',type:'select',options:[['','— none —']].concat(S.chapters[s].map(c=>[c.id,c.name])),value:e?e.ch:''},
+  {name:'title',label:'Title',value:e?e.title:'',req:1},
+  {name:'body',label:'Details (equation, steps, exceptions…)',type:'textarea',rows:5,value:e?e.body:''}
+ ],r=>{if(e)Object.assign(e,{cat:r.cat,ch:r.ch,title:r.title.trim(),body:r.body});else S.notebook[s].push({id:'n'+uid(),cat:r.cat,ch:r.ch,title:r.title.trim(),body:r.body,a:false,b:false});save();render();toast('Saved')});
+}
+const C={
+ toggle:(d,el)=>{const t=findTask(d.d,d.id);if(!t)return;t.done=el.checked;save();render()},
+ onlyinc:(d,el)=>{UI.onlyInc=el.checked;render()},
+ pickday:(d,el)=>{if(el.value&&S.schedule[el.value]){UI.date=el.value;render()}else toast('Pick a date between '+fmtS(firstK())+' and '+fmtS(lastK()))},
+ sess:(d,el)=>{
+  const D=ensureDay(d.d),ss=D.sessions[d.sid]||(D.sessions[d.sid]={}),slot=S.settings.timetable.find(x=>x.id===d.sid),hh=slot?slotH(slot):0;
+  ss.done=el.checked;
+  if(ss.done&&(ss.actual==null||ss.actual===''))ss.actual=hh;
+  if(!ss.done&&Number(ss.actual)===hh)delete ss.actual;
+  save();render();
+ },
+ actual:(d,el)=>{const D=ensureDay(d.d),ss=D.sessions[d.sid]||(D.sessions[d.sid]={});if(el.value==='')delete ss.actual;else ss.actual=Math.max(0,Number(el.value)||0);save();render()},
+ target:(d,el)=>{const D=ensureDay(d.d);if(el.value==='')delete D.targets[d.s];else D.targets[d.s]=Math.max(0,Number(el.value)||0);save();render()},
+ prac:(d,el)=>{const p=S.practice[d.c]||(S.practice[d.c]={});if(el.value==='')delete p[d.f];else p[d.f]=Math.max(0,Number(el.value)||0);if(p.c>p.a){toast('Correct answers cannot exceed attempted — adjusted.');p.c=p.a}save();render()},
+ nbflag:(d,el)=>{const e=S.notebook[d.s].find(x=>x.id===d.id);if(e){e[d.f]=el.checked;save();render()}},
+ errrev:(d,el)=>{const e=S.errors.find(x=>x.id===d.id);if(e){e.rev=el.checked;save();render()}},
+ errf:(d,el)=>{UI.err[d.f]=el.value;render()},
+ blsub:(d,el)=>{UI.blSub=el.value;render()},
+ blsel:(d,el)=>{const key=d.d+'::'+d.id;if(el.checked)UI.sel[key]=1;else delete UI.sel[key];render()},
+ set:(d,el)=>{
+  let v=el.value;if(el.dataset.n)v=Number(v);
+  if(el.dataset.n&&(isNaN(v)||v<0)){toast('Enter a valid number');render();return}
+  if(d.p.endsWith('.date')&&!v){toast('Date required');render();return}
+  setPath(S.settings,d.p,v);save();render();
+ },
+ tt:(d,el)=>{
+  const r=S.settings.timetable[+d.i],old=r[d.f];let v=el.value;
+  if(d.f==='subj')v=v||null;
+  r[d.f]=v;
+  if(toMin(r.end)<=toMin(r.start)){r[d.f]=old;toast('End time must be after start time')}
+  save();render();
+ },
+ chn:(d,el)=>{
+  const c=S.chapters[d.s][+d.i],nv=el.value.trim();if(!nv){render();return}
+  const old=c.name;c.name=nv;
+  if(old!==nv)Object.keys(S.schedule).forEach(k=>{const b=S.schedule[k].blocks[d.s];if(b){b.title=b.title.split(old).join(nv);b.desc=b.desc.split(old).join(nv)}});
+  save();render();
+ },
+ import:(d,el)=>{
+  const f=el.files&&el.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+   try{
+    const o=JSON.parse(rd.result);
+    if(!o||o.v!==1||!o.settings||!o.schedule||!o.days||!o.chapters)throw new Error('This does not look like a Command Center backup.');
+    ask('Replace ALL current data with this backup file? Your current progress will be overwritten.',()=>{S=migrate(o);UI.date=null;UI.calSel=null;save();render();toast('Backup imported')},'Import & replace',false);
+   }catch(err){toast('Import failed: '+err.message)}
+  };
+  rd.readAsText(f);el.value='';
+ }
+};
+/* delegated listeners */
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-act]');if(!el)return;
+ const f=A[el.dataset.act];if(f)f(el.dataset,el,e);
+});
+document.addEventListener('change',e=>{
+ const el=e.target.closest('[data-chg]');if(!el)return;
+ const f=C[el.dataset.chg];if(f)f(el.dataset,el);
+});
+document.addEventListener('input',e=>{
+ const el=e.target.closest('[data-inp]');if(!el)return;
+ if(el.dataset.inp==='note'){ensureDay(el.dataset.d).notes=el.value;save()}
+ else if(el.dataset.inp==='search'){const q=el.value.toLowerCase().trim();$$(el.dataset.sel).forEach(c=>{c.style.display=!q||(c.dataset.q||'').indexOf(q)>-1?'':'none'})}
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.enter){e.preventDefault();const f=A[e.target.dataset.enter];if(f)f(e.target.dataset)}
+});
+$('#burger').addEventListener('click',()=>{$('#side').classList.toggle('open');$('#scrim').classList.toggle('on')});
+$('#scrim').addEventListener('click',()=>{$('#side').classList.remove('open');$('#scrim').classList.remove('on')});
+/* keep the live clock/"today" fresh when the date rolls over */
+let lastToday=realToday();
+setInterval(()=>{const n=realToday();if(n!==lastToday){lastToday=n;if(MB.hidden)render()}},60000);
+window.__PCM={get state(){return S},render,go,UI,A,C,diff,addD,todayKey,genTasks};
+
+/* boot */
+Object.keys(S.schedule).forEach(ensureDay);
+save();render();
+})();
+</script>
+</body>
+</html>
